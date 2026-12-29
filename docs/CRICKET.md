@@ -66,7 +66,15 @@ python scripts/cricket_predict.py --match 1415755 --innings 2 --seq 100
 - Model files go to `data/cricket/models/<run id>/` (not in Git); reports to `docs/results/<run id>/`.
 - The run id is a hash of the data archive, the configuration and the feature code.
 - After changing features or rebuilding from a newer archive, retrain.
-- A database built before schema version 2 must be rebuilt with `scripts/cricket_ingest.py`.
+- A database built before schema version 3 must be rebuilt with `scripts/cricket_ingest.py`,
+  and so must one built before a change to `history.py`.
+
+**What a prediction may use.** Earlier deliveries of the same match, and matches that ended at
+least one full day before this match's start date. Cricsheet has no start times, so a match dated
+the previous day in another time zone may still have been in progress. Player, venue and league
+history is precomputed at ingest (`tactivision/cricket/history.py`); training and prediction run
+the same query. `scripts/cricket_parity.py` compares features with an earlier commit's code, for
+changes that should not alter any value.
 
 ## Scoring conventions
 

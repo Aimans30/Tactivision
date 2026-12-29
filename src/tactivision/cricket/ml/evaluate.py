@@ -28,7 +28,7 @@ def chronological_split(start_dates: np.ndarray, split: dict) -> dict[str, np.nd
 
 # ---------- historical-frequency baselines ----------
 
-def _cells(X: np.ndarray) -> list[tuple[np.ndarray, int]]:
+def cells(X: np.ndarray) -> list[tuple[np.ndarray, int]]:
     """Nested groupings, coarse to fine: overall, (innings, over), plus wickets down."""
     innings = X[:, FEATURES.index("innings_no")].astype(int) - 1
     over = np.clip(X[:, FEATURES.index("over_no")].astype(int), 0, 19)
@@ -42,23 +42,28 @@ def _cells(X: np.ndarray) -> list[tuple[np.ndarray, int]]:
 
 def fit_frequency(X: np.ndarray, labels: np.ndarray, classes: int, prior: float) -> list[np.ndarray]:
     """Class frequencies per cell, each level shrunk towards its parent."""
-    tables: list[np.ndarray] = []
-    for cell, size in _cells(X):
-        counts = np.zeros((size, classes))
-        np.add.at(counts, (cell, labels.astype(int)), 1)
-        if not tables:
-            smoothed = counts + 1
-            tables.append(smoothed / smoothed.sum(axis=1, keepdims=True))
-            continue
-        parent = tables[-1]
+    counts = []
+    for cell, size in cells(X):
+        table = np.zeros((size, classes))
+        np.add.at(table, (cell, labels.astype(int)), 1)
+        counts.append(table)
+    return shrink_tables(counts, prior)
+
+
+def shrink_tables(counts: list[np.ndarray], prior: float) -> list[np.ndarray]:
+    """Turn nested per-cell counts (coarse to fine) into shrunk probability tables."""
+    smoothed = counts[0] + 1
+    tables = [smoothed / smoothed.sum(axis=1, keepdims=True)]
+    for level in counts[1:]:
+        parent, size = tables[-1], len(level)
         parent_of = np.arange(size) // (size // len(parent)) if len(parent) > 1 else np.zeros(size, int)
-        total = counts.sum(axis=1, keepdims=True) + prior
-        tables.append((counts + prior * parent[parent_of]) / total)
+        total = level.sum(axis=1, keepdims=True) + prior
+        tables.append((level + prior * parent[parent_of]) / total)
     return tables
 
 
 def predict_frequency(tables: list[np.ndarray], X: np.ndarray, level: int) -> np.ndarray:
-    return tables[level][_cells(X)[level][0]]
+    return tables[level][cells(X)[level][0]]
 
 
 # ---------- calibration ----------

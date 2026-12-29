@@ -18,7 +18,7 @@ from tactivision.cricket.ingest import ingest_archive  # noqa: E402
 from tactivision.cricket.ml import evaluate as ev  # noqa: E402
 from tactivision.cricket.ml import features as ft  # noqa: E402
 from tactivision.cricket.ml.predict import Predictor  # noqa: E402
-from tactivision.cricket.ml.train import run  # noqa: E402
+from tactivision.cricket.ml.train import BASELINES, run  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 BATTERS = [["A1", "A2", "A3", "A4"], ["B1", "B2", "B3", "B4"]]
@@ -206,7 +206,7 @@ def test_report_records_versions_and_verdict(trained):
     assert report["versions"]["features"]["names"] == ft.FEATURES
     for task in ("wicket", "runs"):
         assert isinstance(report["results"][task]["beats_all_baselines"], bool)
-        assert len(report["results"][task]["model_minus_baseline"]) == 4
+        assert set(report["results"][task]["model_minus_baseline"]) == set(BASELINES)
     written = folder / "first-report" / report["run_id"]
     assert {"metrics.json", "reliability_wicket.png", "shap_runs.png"} <= {
         p.name for p in written.iterdir()

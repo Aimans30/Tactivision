@@ -5,7 +5,12 @@ Data use by split (all by match start date):
 - tune: early stopping only
 - calibrate: fits the probability calibrators only
 - test: evaluation only
-Baselines are frequency tables fitted on everything before the test period.
+Baselines come in two groups, all scored on the same test deliveries:
+- frozen_*: frequency tables fitted on everything before the test period and never
+  updated (the Milestone 2 baselines, kept for traceability; they see less history
+  than the model);
+- asof_*: updated through time under the same cutoff as the model's history features,
+  see :mod:`tactivision.cricket.ml.baselines`.
 """
 
 from __future__ import annotations
@@ -23,18 +28,56 @@ import matplotlib
 import numpy as np
 
 from tactivision.cricket import ATTRIBUTION, SCHEMA_VERSION, history
+from tactivision.cricket.ml import baselines as bl
 from tactivision.cricket.ml import evaluate as ev
 from tactivision.cricket.ml import features as ft
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-BASELINES = {
-    "global_frequency": 0,
-    "innings_over": 1,
-    "innings_over_wickets": 2,
-    "recent_innings_over_wickets": 2,
+FROZEN = {
+    "frozen_global_frequency": 0,
+    "frozen_innings_over": 1,
+    "frozen_innings_over_wickets": 2,
+    "frozen_recent_innings_over_wickets": 2,
 }
+ASOF = {
+    "asof_global_frequency": (0, None),
+    "asof_innings_over": (1, None),
+    "asof_innings_over_wickets": (2, None),
+    "asof_recent_innings_over_wickets": (2, "recent_baseline_days"),
+}
+BASELINES = [*FROZEN, *ASOF, "asof_player_adjusted", "asof_player_adjusted_calibrated"]
+
+
+def _asof_predictions(data: dict, masks: dict, labels, classes: int, config: dict) -> tuple:
+    """As-of baselines on the test rows. The calibration rows are used only to give the
+    player-adjusted baseline the same kind of calibrator the model gets."""
+    X, test, calibrate = data["X"], masks["test"], masks["calibrate"]
+    query = calibrate | test
+    in_test = test[query]
+    prior = config["history_prior_balls"]
+    tables = {}
+    for window in {w for _, w in ASOF.values()}:
+        tables[window] = bl.rolling_frequency(
+            X, labels, data["end_date"], X[query], data["start_date"][query], classes,
+            config["baseline_prior_balls"], window_days=config[window] if window else None,
+        )
+    out = {name: tables[window][level][in_test] for name, (level, window) in ASOF.items()}
+
+    history = {entity: counts[query] for entity, counts in data["history"].items()}
+    adjusted = bl.player_adjusted(tables["recent_baseline_days"][2], history, classes, prior)
+    out["asof_player_adjusted"] = adjusted[in_test]
+    if classes == 2:
+        fitted = ev.fit_wicket_calibrator(adjusted[~in_test, 1], labels[calibrate])
+        positive = ev.apply_wicket_calibrator(fitted, adjusted[in_test, 1])
+        out["asof_player_adjusted_calibrated"] = np.column_stack([1 - positive, positive])
+    else:
+        fitted = ev.fit_runs_calibrator(adjusted[~in_test], labels[calibrate])
+        out["asof_player_adjusted_calibrated"] = ev.apply_runs_calibrator(
+            fitted, adjusted[in_test]
+        )
+    return out, fitted
 
 
 def _hash(*parts: str) -> str:
@@ -134,6 +177,7 @@ def _fit_calibrate_evaluate(data: dict, masks: dict, config: dict, log: Callable
     )
 
     boosters, calibrators, results, curves = {}, {}, {}, {}
+    baseline_calibrators = {}
     tasks = {"wicket": (data["y_wicket"], None), "runs": (data["y_runs_class"], ft.RUN_CLASSES)}
     for task, (labels, classes) in tasks.items():
         log(f"training {task} model")
@@ -152,13 +196,18 @@ def _fit_calibrate_evaluate(data: dict, masks: dict, config: dict, log: Callable
             calibrated = ev.apply_runs_calibrator(calibrators[task], raw_test)
 
         predictions = {}
-        for name, level in BASELINES.items():
-            rows = recent if name.startswith("recent_") else before_test
+        for name, level in FROZEN.items():
+            rows = recent if "_recent_" in name else before_test
             tables = ev.fit_frequency(
                 X[rows], labels[rows], classes or 2, config["baseline_prior_balls"]
             )
-            p = ev.predict_frequency(tables, X[test], level)
-            predictions[name] = p[:, 1] if classes is None else p
+            predictions[name] = ev.predict_frequency(tables, X[test], level)
+        updated, baseline_calibrators[task] = _asof_predictions(
+            data, masks, labels, classes or 2, config
+        )
+        predictions |= updated
+        if classes is None:
+            predictions = {name: p[:, 1] for name, p in predictions.items()}
         predictions["lightgbm_raw"] = raw_test
         predictions["lightgbm_calibrated"] = calibrated
 
@@ -166,9 +215,9 @@ def _fit_calibrate_evaluate(data: dict, masks: dict, config: dict, log: Callable
         if task == "wicket":
             metrics = {n: ev.wicket_metrics(p, y) for n, p in predictions.items()}
             losses = {n: ev.wicket_losses(p, y) for n, p in predictions.items()}
-            reference = metrics["innings_over_wickets"]["brier"]
+            reference = metrics["asof_innings_over_wickets"]["brier"]
             for values in metrics.values():
-                values["brier_skill_vs_innings_over_wickets"] = 1 - values["brier"] / reference
+                values["brier_skill_vs_asof_innings_over_wickets"] = 1 - values["brier"] / reference
         else:
             runs = data["y_runs"][test]
             metrics = {n: ev.runs_metrics(p, y, runs, class_values) for n, p in predictions.items()}
@@ -195,6 +244,7 @@ def _fit_calibrate_evaluate(data: dict, masks: dict, config: dict, log: Callable
             "metrics": metrics,
             "model_minus_baseline": differences,
             "strongest_baseline": best,
+            "baseline_calibrator": baseline_calibrators[task],
             "beats_all_baselines": all(d["log_loss"]["ci_high"] < 0 for d in differences.values()),
         }
         by_slice = {}
@@ -248,12 +298,14 @@ def run(
         "SELECT count(*), count(*) FILTER (WHERE eligible) FROM delivery_features"
     ).fetchone()
     data = ft.fetch(con, "eligible")
+    log("building as-of baseline history")
+    data["history"] = bl.entity_history(con, "eligible")
     con.close()
     masks = ev.chronological_split(data["start_date"], config["split"])
     balance = class_balance(data, masks)
 
     feature_code = "".join(
-        Path(module.__file__).read_text(encoding="utf-8") for module in (ft, history)
+        Path(module.__file__).read_text(encoding="utf-8") for module in (ft, history, bl, ev)
     )
     versions = {
         "dataset": {

@@ -1,7 +1,9 @@
 """Daily cumulative player, venue and league history, precomputed for delivery features.
 
-Each table row holds totals up to and including ``day``. Readers must join on ``day``
-strictly before the start date of the match being described.
+Each table row holds totals up to and including ``day``, where a match counts on the
+last day it was played. Cricsheet has no start times, so "an earlier date" does not
+prove a match had finished: one dated the previous day in a western time zone can still
+be in progress. Readers therefore require ``day < start_date - EMBARGO_DAYS``.
 """
 
 from __future__ import annotations
@@ -10,6 +12,10 @@ import hashlib
 from pathlib import Path
 
 import duckdb
+
+# Full calendar days required between the end of a match and the start of one that
+# may use it. One day covers the time-zone spread of cricket venues.
+EMBARGO_DAYS = 1
 
 _NOT_TEAM_WICKET = "('retired hurt', 'retired not out', 'retired out', 'timed out')"
 _BOWLER_KINDS = "('bowled', 'caught', 'lbw', 'stumped', 'caught and bowled', 'hit wicket')"
@@ -34,7 +40,7 @@ def balls_ctes(deliveries: str, wickets: str) -> str:
         GROUP BY ALL
     ),
     balls AS (
-        SELECT d.*, m.start_date, m.venue, m.team_type, i.penalty_runs_pre, i.target_runs,
+        SELECT d.*, m.start_date, m.end_date, m.venue, m.team_type, i.penalty_runs_pre, i.target_runs,
                (d.wides = 0 AND d.noballs = 0)::INT AS legal,
                (d.runs_batter IN (4, 6) AND NOT d.non_boundary)::INT AS boundary,
                coalesce(w.team_wicket, 0) AS team_wicket,
@@ -84,7 +90,7 @@ def build_history(con: duckdb.DuckDBPyConnection) -> None:
             f"""
             CREATE OR REPLACE TABLE {table} AS
             WITH daily AS (
-                SELECT {key_sql}, start_date AS day, {day_sql} FROM history_balls GROUP BY ALL
+                SELECT {key_sql}, end_date AS day, {day_sql} FROM history_balls GROUP BY ALL
             )
             SELECT {names}, day, {total_sql} FROM daily
             WINDOW w AS (PARTITION BY {names} ORDER BY day)
@@ -95,9 +101,9 @@ def build_history(con: duckdb.DuckDBPyConnection) -> None:
     con.execute(
         """
         CREATE OR REPLACE TABLE history_league AS
-        SELECT start_date AS day, count(*)::BIGINT AS n, sum(runs_total)::BIGINT AS runs,
+        SELECT end_date AS day, count(*)::BIGINT AS n, sum(runs_total)::BIGINT AS runs,
                sum(team_wicket)::BIGINT AS wkts
-        FROM history_balls GROUP BY start_date ORDER BY start_date
+        FROM history_balls GROUP BY end_date ORDER BY end_date
         """
     )
     con.execute("CREATE OR REPLACE TABLE history_meta AS SELECT ? AS code_sha256", [code_hash()])

@@ -45,6 +45,7 @@ def parse_match(match_id: str, doc: dict[str, Any]) -> dict[str, list[dict]]:
         "balls_per_over": int(info.get("balls_per_over", 6)),
         "scheduled_overs": info.get("overs"),
         "start_date": date.fromisoformat(info["dates"][0]),
+        "end_date": date.fromisoformat(max(info["dates"])),
         "season": str(info.get("season", "")),
         "event_name": event.get("name"),
         "venue": info.get("venue"),

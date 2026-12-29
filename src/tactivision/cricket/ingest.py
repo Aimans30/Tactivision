@@ -27,7 +27,7 @@ SCHEMAS: dict[str, pa.Schema] = {
     "matches": pa.schema(
         [
             ("match_id", _STR), ("match_type", _STR), ("team_type", _STR), ("gender", _STR),
-            ("balls_per_over", _INT), ("start_date", pa.date32()), ("season", _STR),
+            ("balls_per_over", _INT), ("start_date", pa.date32()), ("end_date", pa.date32()), ("season", _STR),
             ("event_name", _STR), ("venue", _STR), ("city", _STR), ("team1", _STR),
             ("team2", _STR), ("toss_winner", _STR), ("toss_decision", _STR), ("winner", _STR),
             ("tiebreak_winner", _STR), ("result", _STR), ("method", _STR), ("by_runs", _INT),

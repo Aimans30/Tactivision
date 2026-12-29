@@ -3,7 +3,8 @@
 Every feature for a delivery uses only:
 - deliveries earlier in the same match (window frames end at ``1 PRECEDING``),
 - who is about to bat and bowl, and fixed match facts, and
-- matches that started on an earlier date (never the same day).
+- matches that ended at least one full day before this match's start date
+  (see :data:`tactivision.cricket.history.EMBARGO_DAYS`).
 
 The delivery's own runs, extras and wickets appear only in the ``y_*`` label columns.
 
@@ -17,9 +18,9 @@ from __future__ import annotations
 import duckdb
 import numpy as np
 
-from tactivision.cricket.history import balls_ctes, check_history
+from tactivision.cricket.history import EMBARGO_DAYS, balls_ctes, check_history
 
-FEATURE_VERSION = "1"
+FEATURE_VERSION = "2"
 
 # Runs classes: 0, 1, 2, 3, 4, 5, and 6 or more.
 RUN_CLASSES = 7
@@ -100,7 +101,7 @@ def _sql(deliveries: str, wickets: str, prior: float) -> str:
                coalesce(sum(h.runs) / sum(h.n), {_DEFAULT_RPB}) AS recent_rpb,
                coalesce(sum(h.wkts) / sum(h.n), {_DEFAULT_WKT}) AS recent_wkt_rate
         FROM (SELECT DISTINCT start_date FROM balls) q
-        LEFT JOIN history_league h ON h.day >= q.start_date - 365 AND h.day < q.start_date
+        LEFT JOIN history_league h ON h.day >= q.start_date - 365 AND h.day < q.start_date - {EMBARGO_DAYS}
         GROUP BY q.start_date
     ),
     batter_hist AS (
@@ -108,14 +109,14 @@ def _sql(deliveries: str, wickets: str, prior: float) -> str:
         FROM (SELECT DISTINCT batter_id, start_date FROM balls) q
         ASOF LEFT JOIN (
             SELECT * FROM history_batter WHERE batter_id IN (SELECT batter_id FROM balls)
-        ) h ON q.batter_id = h.batter_id AND q.start_date > h.day
+        ) h ON q.batter_id = h.batter_id AND q.start_date - {EMBARGO_DAYS} > h.day
     ),
     bowler_hist AS (
         SELECT q.bowler_id, q.start_date, h.n, h.runs, h.wkts
         FROM (SELECT DISTINCT bowler_id, start_date FROM balls) q
         ASOF LEFT JOIN (
             SELECT * FROM history_bowler WHERE bowler_id IN (SELECT bowler_id FROM balls)
-        ) h ON q.bowler_id = h.bowler_id AND q.start_date > h.day
+        ) h ON q.bowler_id = h.bowler_id AND q.start_date - {EMBARGO_DAYS} > h.day
     ),
     venue_hist AS (
         SELECT q.venue_key, q.start_date, h.n, h.runs
@@ -123,7 +124,7 @@ def _sql(deliveries: str, wickets: str, prior: float) -> str:
         ASOF LEFT JOIN (
             SELECT * FROM history_venue
             WHERE venue_key IN (SELECT coalesce(venue, '') FROM balls)
-        ) h ON q.venue_key = h.venue_key AND q.start_date > h.day
+        ) h ON q.venue_key = h.venue_key AND q.start_date - {EMBARGO_DAYS} > h.day
     ),
     -- One MATERIALIZED step per lookup. All lookups share start_date, so a free join
     -- order can join the history tables to each other first (tens of millions of rows).
@@ -151,7 +152,7 @@ def _sql(deliveries: str, wickets: str, prior: float) -> str:
         LEFT JOIN first_innings f USING (match_id)
     )
     SELECT
-        j.match_id, j.start_date, j.innings_no, j.seq, e.eligible,
+        j.match_id, j.start_date, j.end_date, j.innings_no, j.seq, e.eligible,
         j.team_wicket AS y_wicket,
         least(j.runs_total, {RUN_CLASSES - 1}) AS y_runs_class,
         j.runs_total AS y_runs,
@@ -202,7 +203,7 @@ def fetch(con: duckdb.DuckDBPyConnection, where: str = "TRUE", params: list | No
 
     Returns ``X`` (float32, NaN where a feature does not apply), labels and keys.
     """
-    columns = ["match_id", "start_date", "innings_no", "seq", "y_wicket", "y_runs_class", "y_runs"]
+    columns = ["match_id", "start_date", "end_date", "innings_no", "seq", "y_wicket", "y_runs_class", "y_runs"]
     selected = columns + [f for f in FEATURES if f not in columns]
     data = con.execute(
         f"SELECT {', '.join(selected)} FROM delivery_features WHERE {where} "
@@ -217,6 +218,7 @@ def fetch(con: duckdb.DuckDBPyConnection, where: str = "TRUE", params: list | No
         "X": matrix,
         "match_id": np.asarray(data["match_id"]),
         "start_date": np.asarray(data["start_date"]).astype("datetime64[D]"),
+        "end_date": np.asarray(data["end_date"]).astype("datetime64[D]"),
         "innings_no": np.asarray(data["innings_no"], dtype=np.int16),
         "seq": np.asarray(data["seq"], dtype=np.int32),
         "y_wicket": np.asarray(data["y_wicket"], dtype=np.int8),
