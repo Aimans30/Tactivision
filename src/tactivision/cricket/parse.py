@@ -12,6 +12,10 @@ class UnsupportedMatch(ValueError):
     """The file is not a Cricsheet match this parser understands."""
 
 
+def _overs(value: object) -> float | None:
+    return None if value is None else float(value)
+
+
 def parse_match(match_id: str, doc: dict[str, Any]) -> dict[str, list[dict]]:
     """Return rows for the ``matches``, ``innings``, ``deliveries``, ``wickets`` and
     ``match_players`` tables."""
@@ -39,6 +43,7 @@ def parse_match(match_id: str, doc: dict[str, Any]) -> dict[str, list[dict]]:
         "team_type": info.get("team_type"),
         "gender": info.get("gender"),
         "balls_per_over": int(info.get("balls_per_over", 6)),
+        "scheduled_overs": info.get("overs"),
         "start_date": date.fromisoformat(info["dates"][0]),
         "season": str(info.get("season", "")),
         "event_name": event.get("name"),
@@ -77,6 +82,7 @@ def parse_match(match_id: str, doc: dict[str, Any]) -> dict[str, list[dict]]:
                 "penalty_runs_pre": int(penalty.get("pre", 0)),
                 "penalty_runs_post": int(penalty.get("post", 0)),
                 "target_runs": target.get("runs"),
+                "target_overs": _overs(target.get("overs")),
             }
         )
         seq = 0

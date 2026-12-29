@@ -1,7 +1,7 @@
 # Cricket statistics
 
-Status: **statistics baseline only**. No cricket prediction model, video analysis or AI analyst
-exists yet. The football features still work and have not been removed.
+Status: **statistics baseline and an offline delivery-outcome model**. No video analysis or AI
+analyst exists yet, and the model is not exposed through the API or UI. The football features still work and have not been removed.
 
 ## Setup
 
@@ -49,6 +49,24 @@ Until the authors grant permission:
 - Cite the dataset paper in any write-up of results.
 
 It is not used by anything in the statistics baseline.
+
+## Delivery-outcome model (men's T20)
+
+Predicts wicket probability and runs for a delivery from what was known before it was bowled.
+Results: [report](results/cricket_delivery_v1-8fd8c746e0bd/REPORT.md). It beats historical-frequency
+baselines on 2026 matches by a small margin.
+
+```bash
+python -m pip install -e ".[dev,web,ml]"
+python scripts/cricket_train.py                                   # needs the database
+python scripts/cricket_predict.py --match 1415755 --innings 2 --seq 100
+```
+
+- Settings, including split dates and the success rule, are in `configs/cricket_delivery_v1.json`.
+- Model files go to `data/cricket/models/<run id>/` (not in Git); reports to `docs/results/<run id>/`.
+- The run id is a hash of the data archive, the configuration and the feature code.
+- After changing features or rebuilding from a newer archive, retrain.
+- A database built before schema version 2 must be rebuilt with `scripts/cricket_ingest.py`.
 
 ## Scoring conventions
 

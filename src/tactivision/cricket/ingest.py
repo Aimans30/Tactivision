@@ -30,7 +30,7 @@ SCHEMAS: dict[str, pa.Schema] = {
             ("event_name", _STR), ("venue", _STR), ("city", _STR), ("team1", _STR),
             ("team2", _STR), ("toss_winner", _STR), ("toss_decision", _STR), ("winner", _STR),
             ("tiebreak_winner", _STR), ("result", _STR), ("method", _STR), ("by_runs", _INT),
-            ("by_wickets", _INT), ("by_innings", _INT),
+            ("by_wickets", _INT), ("by_innings", _INT), ("scheduled_overs", _INT),
         ]
     ),
     "innings": pa.schema(
@@ -38,7 +38,7 @@ SCHEMAS: dict[str, pa.Schema] = {
             ("match_id", _STR), ("innings_no", _INT), ("batting_team", _STR),
             ("bowling_team", _STR), ("super_over", _BOOL), ("declared", _BOOL),
             ("forfeited", _BOOL), ("penalty_runs_pre", _INT), ("penalty_runs_post", _INT),
-            ("target_runs", _INT),
+            ("target_runs", _INT), ("target_overs", pa.float64()),
         ]
     ),
     "deliveries": pa.schema(

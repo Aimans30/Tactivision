@@ -16,6 +16,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "httpx>=0.27"]
 cricket = ["duckdb>=1.1", "pyarrow>=17"]
+ml = ["duckdb>=1.1", "lightgbm>=4.3", "scikit-learn>=1.5"]
 data = ["SoccerNet>=0.1.62"]
 detection = [
     "torch>=2.2",
