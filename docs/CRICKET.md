@@ -53,8 +53,8 @@ It is not used by anything in the statistics baseline.
 ## Delivery-outcome model (men's T20)
 
 Predicts wicket probability and runs for a delivery from what was known before it was bowled.
-Results: [report](results/cricket_delivery_v1-8fd8c746e0bd/REPORT.md). It beats historical-frequency
-baselines on 2026 matches by a small margin.
+Results: [report](results/cricket_delivery_v1-84673f6938af/REPORT.md). It beats historical-frequency
+and player-adjusted baselines on 2026 matches by a small margin.
 
 ```bash
 python -m pip install -e ".[dev,web,ml]"
