@@ -196,6 +196,37 @@ def find_match(con: duckdb.DuckDBPyConnection, day: str, teams: list[str]) -> st
     return rows[0][0]
 
 
+def career_check(con: duckdb.DuckDBPyConnection, day: str, card: dict) -> tuple[int, list[str]]:
+    """The career queries, narrowed to the match day, must reproduce the scorecard."""
+    only = stats.Filters(
+        team_type="international", date_from=date.fromisoformat(day),
+        date_to=date.fromisoformat(day), match_type=card["match"]["format"],
+    )
+    innings = [i for i in card["innings"] if not i["super_over"]]
+    checked, differences = 0, []
+    for kind, query, keys in (
+        ("batting", stats.batting, ("runs", "balls", "fours", "sixes")),
+        ("bowling", stats.bowling, ("balls", "maidens", "runs", "wickets")),
+    ):
+        expected: dict[str, dict[str, int]] = {}
+        for entry in (row for inn in innings for row in inn[kind]):
+            values = dict(entry)
+            if kind == "bowling":
+                whole, _, rest = entry["overs"].partition(".")
+                values["balls"] = int(whole) * 6 + int(rest or 0)
+            total = expected.setdefault(entry["player_id"], dict.fromkeys(keys, 0))
+            for key in keys:
+                total[key] += values[key]
+        for player_id, total in expected.items():
+            lines = query(con, player_id, only)
+            for key in keys:
+                checked += 1
+                found = sum(line[key] for line in lines)
+                if found != total[key]:
+                    differences.append(f"{kind} {player_id} {key}: card {total[key]}, career {found}")
+    return checked, differences
+
+
 def margin_check(con: duckdb.DuckDBPyConnection) -> tuple[int, list[tuple]]:
     """Every win by runs must equal the difference between the two sides' totals."""
     rows = con.execute(
@@ -228,10 +259,15 @@ def main() -> int:
 
     published = json.loads(FIXTURE.read_text(encoding="utf-8"))
     con = duckdb.connect(str(db_path()), read_only=True)
-    total_checked = total_different = 0
+    total_checked = total_different = career_checked = 0
+    career_different: list[str] = []
     for match in published["matches"]:
         match_id = find_match(con, match["date"], match["teams"])
-        checked, differences = compare(match, stats.scorecard(con, match_id))
+        card = stats.scorecard(con, match_id)
+        checked, differences = compare(match, card)
+        in_career, career_wrong = career_check(con, match["date"], card)
+        career_checked += in_career
+        career_different += career_wrong
         unexplained = [line for line in differences if line not in KNOWN_DIFFERENCES]
         total_checked += checked
         total_different += len(unexplained)
@@ -241,6 +277,10 @@ def main() -> int:
             reason = KNOWN_DIFFERENCES.get(line)
             print(f"    {line}" + (f"  [{reason}]" if reason else ""))
     print(f"TOTAL: {total_checked} figures, {total_different} unexplained differences")
+    print(f"Career queries vs scorecards: {career_checked} figures, "
+          f"{len(career_different)} differences")
+    for line in career_different[:25]:
+        print("    " + line)
     matches, wrong = margin_check(con)
     print(f"Run-margin check: {matches} matches, {len(wrong)} disagree")
     wrong = [r for r in wrong if KNOWN_MARGIN_ERRORS.get(r[0]) != (r[1], r[2])]
@@ -248,7 +288,7 @@ def main() -> int:
     for row in wrong[:25]:
         print(f"    match {row[0]}: recorded margin {row[1]}, computed {row[2]}")
     con.close()
-    return 1 if total_different or wrong else 0
+    return 1 if total_different or career_different or wrong else 0
 
 
 if __name__ == "__main__":

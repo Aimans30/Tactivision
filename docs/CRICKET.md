@@ -84,7 +84,8 @@ python scripts/cricket_compare_scorecards.py          # against the stored publi
 python scripts/cricket_compare_scorecards.py --fetch  # re-download them first
 ```
 
-The script compares eight international matches (five limited-overs, three Tests) and checks that
+The script compares eight international matches (five limited-overs, three Tests), checks that the
+career queries narrowed to each match day reproduce those scorecards, and checks that
 every "won by N runs" margin equals the difference between the two totals. Differences it has been
 told about are listed in the script with their reason; any other difference makes it fail.
 
