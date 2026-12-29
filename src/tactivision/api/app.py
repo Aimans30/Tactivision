@@ -30,6 +30,7 @@ from tactivision.api.uploads import (
     upload_destination,
     uploads_disabled_reason,
 )
+from tactivision.cricket.api import router as cricket_router
 from tactivision.pipeline.match_pipeline import run_match_pipeline
 from tactivision.video.reader import VideoReader
 
@@ -49,6 +50,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+app.include_router(cricket_router)
 
 
 class AskBody(BaseModel):

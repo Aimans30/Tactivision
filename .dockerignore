@@ -25,6 +25,8 @@ data/interim/
 data/processed/
 data/annotations/
 data/evaluation/
+data/cricket/
+data/private/
 models/
 *.pt
 *.pth

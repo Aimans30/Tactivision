@@ -6,6 +6,13 @@ TactiVision turns broadcast football video into structured, model-derived analyt
 
 **This is not a commercial product.** Metrics are model-derived or heuristic unless labeled ground truth.
 
+## Cricket migration (in progress)
+
+The project is being converted from football to cricket. A **statistics baseline** over 
+[Cricsheet](https://cricsheet.org) data (ODC-By, credit required) is available at `/cricket/`;
+see [docs/CRICKET.md](docs/CRICKET.md). Cricket video analysis, prediction and the AI analyst are
+not built yet. The last football-only version is tagged `football-v0.2`.
+
 ## What it does
 
 ```text

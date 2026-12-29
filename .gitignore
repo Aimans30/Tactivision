@@ -19,6 +19,13 @@ data/annotations/*
 data/evaluation/*
 !data/**/.gitkeep
 
+# Cricket database (rebuilt from Cricsheet)
+data/cricket/
+
+# Private: UJ-AQA-CricketVision has no stated licence. Keep its data and anything
+# derived from it (clips, keypoints, features, weights, predictions) here only.
+data/private/
+
 # Model weights and media
 models/**/*.pt
 models/**/*.onnx

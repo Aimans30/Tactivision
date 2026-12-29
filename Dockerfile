@@ -30,7 +30,7 @@ RUN mkdir -p data/raw/uploads data/processed data/interim data/annotations
 
 # Prefer headless OpenCV in containers; pyproject pulls opencv-python.
 RUN pip install --upgrade pip \
-    && pip install -e ".[web]" \
+    && pip install -e ".[web,cricket]" \
     && pip uninstall -y opencv-python opencv-contrib-python || true \
     && pip install "opencv-python-headless>=4.10"
 
