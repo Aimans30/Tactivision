@@ -12,8 +12,8 @@ The project is being converted from football to cricket. A **statistics baseline
 [Cricsheet](https://cricsheet.org) data (ODC-By, credit required) is available at `/cricket/`;
 see [docs/CRICKET.md](docs/CRICKET.md). An offline men's T20 delivery model is described there too.
 
-**Cricket video analysis** (`/video/`) follows a batter you click, draws body landmarks and marks
-movement; see [docs/VIDEO.md](docs/VIDEO.md) for how to run it and what it gets wrong. The AI
+**Cricket video analysis** (`/video/`) follows the batter you click (required), stops when it can
+no longer tell who is who, draws body landmarks and marks movement; see [docs/VIDEO.md](docs/VIDEO.md) for how to run it and what it gets wrong. The AI
 analyst is not built yet.
 
 The football upload endpoint has been removed; the football dashboard still shows runs made with

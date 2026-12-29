@@ -25,6 +25,19 @@ const clock = (seconds) => `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed
 const preview = $("#preview");
 let point = null; // {x, y, t} with x and y as fractions of the frame
 let limits = null;
+let uploadsEnabled = false;
+let sending = false;
+
+const ASK = "Step 2: pause on a frame where the batter stands clear of others, then click on their body.";
+
+// Analysis can only be started once there is a file and a selected batter.
+function updateSend() {
+  const file = $("#file").files[0];
+  $("#send").disabled = sending || !uploadsEnabled || !file || !point;
+  $("#why").textContent = !file ? "Choose a video to begin."
+    : !point ? "Analyse is off until you select the batter in the preview."
+    : "";
+}
 
 function setPoint(value) {
   point = value;
@@ -35,18 +48,20 @@ function setPoint(value) {
     marker.style.left = `${value.x * 100}%`;
     marker.style.top = `${value.y * 100}%`;
     $("#hint").textContent = `Batter selected at ${clock(value.t)}. Click again to change.`;
+  } else if ($("#file").files[0]) {
+    $("#hint").textContent = ASK;
   }
+  updateSend();
 }
 
 $("#file").addEventListener("change", () => {
   const file = $("#file").files[0];
-  setPoint(null);
   $("#uploadMessage").textContent = "";
   if (preview.src) URL.revokeObjectURL(preview.src);
   $("#previewBox").hidden = $("#scrubLabel").hidden = !file;
-  if (!file) return;
-  $("#hint").textContent = "Pause on a clear frame and click the batter. Without a click the batter is guessed, which is often wrong when others are in view.";
-  preview.src = URL.createObjectURL(file);
+  if (file) preview.src = URL.createObjectURL(file);
+  setPoint(null);
+  if (!file) $("#hint").textContent = "Step 1: choose a video.";
 });
 
 preview.addEventListener("loadedmetadata", () => {
@@ -56,7 +71,8 @@ preview.addEventListener("loadedmetadata", () => {
 });
 preview.addEventListener("error", () => {
   $("#previewBox").hidden = $("#scrubLabel").hidden = true;
-  $("#hint").textContent = "This browser cannot preview the file. You can still upload it; the batter will be guessed.";
+  setPoint(null);
+  $("#hint").textContent = "This browser cannot show this file, so the batter cannot be selected. Convert it to MP4 (H.264) or WebM.";
 });
 $("#scrub").addEventListener("input", () => {
   preview.currentTime = Number($("#scrub").value);
@@ -70,10 +86,7 @@ preview.addEventListener("click", (event) => {
     t: preview.currentTime,
   });
 });
-$("#clearPoint").addEventListener("click", () => {
-  setPoint(null);
-  $("#hint").textContent = "Without a click the batter is guessed.";
-});
+$("#clearPoint").addEventListener("click", () => setPoint(null));
 
 $("#upload").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -82,16 +95,19 @@ $("#upload").addEventListener("submit", (event) => {
   const fail = (text) => {
     message.textContent = text;
     message.className = "error";
-    $("#send").disabled = false;
+    sending = false;
+    updateSend();
   };
   if (!file) return fail("Choose a video first.");
+  if (!point) return fail("Select the batter in the preview first.");
   if (limits && file.size > limits.max_upload_mb * 1024 * 1024) {
     return fail(`The file is larger than ${limits.max_upload_mb} MB.`);
   }
   const query = new URLSearchParams({ filename: file.name });
-  if (point) for (const key of ["x", "y", "t"]) query.set(key, point[key].toFixed(4));
+  for (const key of ["x", "y", "t"]) query.set(key, point[key].toFixed(4));
 
-  $("#send").disabled = true;
+  sending = true;
+  updateSend();
   message.className = "";
   const request = new XMLHttpRequest(); // fetch() cannot report upload progress
   request.open("POST", `/api/video/jobs?${query}`);
@@ -107,7 +123,8 @@ $("#upload").addEventListener("submit", (event) => {
       return fail(typeof body.detail === "string" ? body.detail : `Upload failed (${request.status})`);
     }
     message.textContent = "Uploaded. It is now in the queue.";
-    $("#send").disabled = false;
+    sending = false;
+    updateSend();
     watched = body.job_id;
     refresh();
   };
@@ -166,7 +183,8 @@ async function refresh() {
     }
     $("#service").textContent = problems.join(" ") ||
       `Ready. Up to ${limits.max_upload_mb} MB and ${limits.max_seconds} seconds per video.`;
-    $("#send").disabled = !status.uploads_enabled;
+    uploadsEnabled = status.uploads_enabled;
+    updateSend();
 
     // Ask for each running job so that one left behind by a dead worker is recovered.
     const jobs = await Promise.all(listed.jobs.map(
@@ -204,13 +222,25 @@ async function open(job) {
     player.src = job.artifacts["annotated.webm"];
     $("#result").hidden = false;
     $("#result-h").textContent = `Result: ${job.filename}`;
-    $("#batterNote").textContent = `Batter: ${summary.batter.note}`;
+    const followed = summary.tracking;
+    const losses = [];
+    if (followed.lost_before) {
+      losses.push(`Before ${clock(followed.followed_from)} it was not followed: ${followed.lost_before.reason}.`);
+    }
+    if (followed.lost_after) {
+      losses.push(`Tracking was lost at ${clock(followed.lost_after.time)}: ${followed.lost_after.reason}. Nothing after that is followed.`);
+    }
+    $("#batterNote").textContent = (losses.join(" ") ||
+      "The selected player was followed through the whole video.") +
+      " Identity is not verified: watch the video to check it stays on your batter.";
+    $("#batterNote").className = losses.length ? "error" : "";
 
     const { tracking, pose, video, seconds } = summary;
     $("#measures").replaceChildren(el("p", {},
-      `Tracked in ${Math.round(tracking.tracked_fraction * 100)}% of ${video.frames} frames ` +
-      `(${tracking.gaps} gaps, longest ${tracking.longest_gap_seconds}s). ` +
-      `Pose usable in ${Math.round(pose.usable_fraction_of_tracked * 100)}% of tracked frames. ` +
+      `Followed in ${Math.round(tracking.followed_fraction * 100)}% of ${video.frames} frames, ` +
+      `from ${clock(tracking.followed_from)} to ${clock(tracking.followed_until)} ` +
+      `(${tracking.gaps} short gaps, longest ${tracking.longest_gap_seconds}s). ` +
+      `The pose model was confident in ${Math.round(pose.usable_fraction_of_followed * 100)}% of followed frames. ` +
       `Processed in ${seconds.total}s. These are not accuracy measures.`));
 
     const total = video.frames / video.fps;

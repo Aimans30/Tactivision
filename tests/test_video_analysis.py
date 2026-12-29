@@ -45,9 +45,13 @@ def client(store) -> TestClient:
     return TestClient(app)
 
 
-def _upload(client, body: bytes, filename="clip.mp4", headers=None, **params):
+CLICK = {"x": 140 / 320, "y": 130 / 240, "t": 1.0}  # inside the stand-in detector's box
+
+
+def _upload(client, body: bytes, filename="clip.mp4", headers=None, omit=(), **params):
+    query = {"filename": filename, **CLICK, **params}
     return client.post(
-        "/api/video/jobs", params={"filename": filename, **params}, content=body,
+        "/api/video/jobs", params={k: v for k, v in query.items() if k not in omit}, content=body,
         headers={"Content-Type": "application/octet-stream", **(headers or {})},
     )
 
@@ -142,10 +146,27 @@ def test_long_videos_are_rejected(client, store, monkeypatch, clip):
 
 
 @pytest.mark.parametrize(
-    "params", [{"x": 0.5}, {"x": 2, "y": 0.5, "t": 1}, {"x": "nan", "y": 0.5, "t": 1}]
+    "omit", [("x",), ("y",), ("t",), ("x", "y", "t")], ids=["x", "y", "t", "all"]
 )
-def test_bad_batter_points_are_rejected(client, clip, params):
-    assert _upload(client, clip, **params).status_code in {400, 422}
+def test_an_upload_without_a_selected_batter_is_refused(client, store, clip, omit):
+    response = _upload(client, clip, omit=omit)
+    assert response.status_code == 400 and "Select the batter" in response.json()["detail"]
+    assert store.list() == [] and not _leftovers(store)
+
+
+@pytest.mark.parametrize(
+    "params",
+    [{"x": 2}, {"x": -0.1}, {"y": 1.5}, {"t": -1}, {"x": "nan"}, {"y": "inf"}, {"t": "abc"}],
+)
+def test_invalid_coordinates_are_refused(client, store, clip, params):
+    assert _upload(client, clip, **params).status_code == 422
+    assert store.list() == []
+
+
+def test_a_selection_after_the_end_of_the_video_is_refused(client, store, clip):
+    response = _upload(client, clip, t=5)  # the clip is 2 s long
+    assert response.status_code == 400 and "after the end" in response.json()["detail"]
+    assert store.list() == [] and not _leftovers(store)
 
 
 def test_requests_a_foreign_page_could_send_are_refused(client, store, clip):
@@ -206,45 +227,115 @@ def _det(*boxes):
     return np.array([[*b, 0.9] for b in boxes]) if boxes else np.empty((0, 5))
 
 
-def test_tracker_keeps_two_people_apart():
-    frames = [_det((10 + i, 50, 50 + i, 150), (200 - i, 50, 240 - i, 150)) for i in range(10)]
-    tracks = tracking.link(frames, FPS)
-    assert sorted(len(t) for t in tracks) == [10, 10]
+SIZE = (320, 240)
+PLAYER = (100, 50, 140, 170)
 
 
-def test_batter_is_the_clicked_person_otherwise_a_labelled_guess():
+def _click(x: float, y: float, t: float = 0.0) -> dict:
+    return {"x": x / SIZE[0], "y": y / SIZE[1], "t": t}
+
+
+def _followed(frames, at: int = 0, point=(120, 110)):
+    start = tracking.anchor(frames, _click(*point, t=at / FPS), SIZE, FPS)
+    track, before, after = tracking.follow(frames, *start, FPS)
+    return track, before, after, tracking.report(track, before, after, len(frames), FPS)
+
+
+def _moved(dx: float, dy: float = 0) -> tuple:
+    return (PLAYER[0] + dx, PLAYER[1] + dy, PLAYER[2] + dx, PLAYER[3] + dy)
+
+
+def test_the_clicked_person_is_followed_not_the_biggest():
     big, small = (120, 40, 200, 220), (10, 100, 40, 180)
-    tracks = tracking.link([_det(big, small)] * 20, FPS)
-    options = {"total": 20, "size": (320, 240), "fps": FPS}
-    track, how = tracking.select_batter(tracks, **options)
-    assert how["method"] == "guess" and tuple(track[0]) == big
-    track, how = tracking.select_batter(
-        tracks, selection={"x": 25 / 320, "y": 140 / 240, "t": 1}, **options
-    )
-    assert how["method"] == "click" and tuple(track[0]) == small
-    _, how = tracking.select_batter(tracks, selection={"x": 0.99, "y": 0.01, "t": 1}, **options)
-    assert how["method"] == "guess" and "No detected person" in how["note"]
-    assert tracking.select_batter([], **options)[1]["method"] == "none"
+    track, _, _, measured = _followed([_det(big, small)] * 20, point=(25, 140))
+    assert tuple(track[0]) == small and len(track) == 20
+    assert measured["status"] == "followed_whole_video"
+    assert measured["followed_fraction"] == 1.0 and measured["gaps"] == 0
 
 
-def test_short_breaks_are_joined_and_gaps_are_counted():
-    box = (100, 50, 140, 170)
-    frames = [_det(box)] * 5 + [_det()] * 8 + [_det(box)] * 5  # longer than the tracker waits
-    tracks = tracking.link(frames, FPS)
-    assert len(tracks) == 2
-    track, how = tracking.select_batter(tracks, total=18, size=(320, 240), fps=FPS)
-    assert how["stitched"] == 1
-    measured = tracking.continuity(track, 18, FPS)
-    assert measured == {"frames_with_batter": 10, "tracked_fraction": round(10 / 18, 4),
-                        "gaps": 1, "longest_gap_seconds": 0.8}
+@pytest.mark.parametrize(
+    ("frames", "point", "message"),
+    [
+        ([_det()] * 10, (120, 110), "No person"),
+        ([_det(PLAYER)] * 10, (300, 20), "No person"),
+        ([_det(PLAYER, (110, 30, 170, 200))] * 10, (120, 110), "More than one"),
+        ([_det(PLAYER, (125, 60, 150, 170))] * 10, (105, 110), "overlaps"),
+    ],
+    ids=["empty-video", "background", "two-under-click", "crowded"],
+)
+def test_a_click_that_does_not_pick_out_one_person_is_rejected(frames, point, message):
+    with pytest.raises(tracking.InvalidSelection, match=message):
+        tracking.anchor(frames, _click(*point), SIZE, FPS)
 
 
-def test_a_distant_person_is_not_joined():
-    frames = [_det((10, 50, 50, 170))] * 5 + [_det((250, 50, 290, 170))] * 5
-    _, how = tracking.select_batter(
-        tracking.link(frames, FPS), total=10, size=(320, 240), fps=FPS
-    )
-    assert how["stitched"] == 0
+def test_a_click_past_the_decoded_frames_is_rejected():
+    with pytest.raises(tracking.InvalidSelection):
+        tracking.anchor([_det(PLAYER)] * 10, _click(120, 110, t=30), SIZE, FPS)
+
+
+def test_following_runs_backwards_from_a_click_in_the_middle():
+    frames = [_det(_moved(3 * i)) for i in range(20)]
+    track, before, after, _ = _followed(frames, at=12, point=(156, 110))
+    assert len(track) == 20 and before is None and after is None
+
+
+@pytest.mark.parametrize(
+    ("second", "reason"),
+    [
+        ([PLAYER, _moved(6)], "ambiguous"),
+        ([PLAYER, (125, 60, 150, 170)], "overlap"),
+        ([(85, 30, 155, 210)], "size"),
+    ],
+)
+def test_an_uncertain_frame_ends_the_track_for_good(second, reason):
+    # After the trouble a lone person is back in the same place: possibly someone else.
+    frames = [_det(PLAYER)] * 5 + [_det(*second)] + [_det(PLAYER)] * 5
+    track, _, after, measured = _followed(frames)
+    assert after == {"frame": 5, "reason": reason}
+    assert max(track) == 4 and measured["status"] == "lost"
+    assert measured["lost_after"] == {"time": 0.5, "reason": tracking.REASONS[reason]}
+    assert measured["followed_until"] == 0.5
+
+
+def test_a_player_crossing_in_front_is_not_followed():
+    batter = [_det(PLAYER, (230 - 10 * i, 50, 270 - 10 * i, 170)) for i in range(20)]
+    track, _, after, _ = _followed(batter)
+    assert after["reason"] in {"overlap", "ambiguous"}
+    assert all(tuple(box) == PLAYER for box in track.values())
+    assert max(track) < after["frame"]
+
+
+def test_a_loss_before_the_click_is_reported_too():
+    frames = [_det(PLAYER)] * 5 + [_det(PLAYER, _moved(6))] + [_det(PLAYER)] * 5
+    track, before, after, measured = _followed(frames, at=10)
+    assert before == {"frame": 5, "reason": "ambiguous"} and after is None
+    assert min(track) == 6 and measured["followed_from"] == 0.6
+
+
+def test_a_short_miss_is_recovered_and_reported_as_a_gap():
+    frames = [_det(PLAYER)] * 5 + [_det()] * 3 + [_det(_moved(18))] * 5
+    track, _, after, measured = _followed(frames)
+    assert after is None and set(track) == {*range(5), *range(8, 13)}
+    assert measured["gaps"] == 1 and measured["longest_gap_seconds"] == 0.3
+
+
+def test_a_long_miss_is_a_loss_even_if_someone_returns_to_the_spot():
+    frames = [_det(PLAYER)] * 5 + [_det()] * 8 + [_det(PLAYER)] * 5
+    track, _, after, measured = _followed(frames)
+    assert after == {"frame": 5, "reason": "missing"}
+    assert max(track) == 4 and measured["frames_followed"] == 5
+
+
+def test_no_recovery_onto_someone_far_from_where_the_player_was():
+    frames = [_det(PLAYER)] * 5 + [_det()] * 2 + [_det(_moved(150))] * 10
+    track, _, after, _ = _followed(frames)
+    assert max(track) == 4 and after["reason"] == "missing"
+
+
+def test_a_small_distant_person_passing_behind_does_not_end_the_track():
+    frames = [_det(PLAYER, (105, 60, 120, 100))] * 10
+    track, _, after, _ = _followed(frames, point=(135, 150))
+    assert len(track) == 10 and after is None
 
 
 # ---------- timeline ----------
@@ -261,9 +352,19 @@ def test_timeline_describes_movement():
     poses |= {i: _pose(100 + 40 * (i - 9)) for i in range(10, 16)}  # 6.7 torso lengths/s
     poses |= {i: _pose(score=0.1) for i in range(16, 22)}
     events = timeline.build(set(poses), poses, 30, FPS)
-    assert [e["type"] for e in events] == ["still", "fast_hands", "no_pose", "not_visible"]
+    assert [e["type"] for e in events] == ["still", "fast_hands", "no_pose", "gap"]
     assert events[0]["start"] == 0 and events[-1]["end"] == 3.0
     assert all(a["end"] == b["start"] for a, b in zip(events, events[1:]))
+
+
+def test_timeline_keeps_losses_and_gaps_apart():
+    present = set(range(3, 10)) | set(range(11, 20))
+    poses = {i: _pose() for i in present}
+    events = timeline.build(present, poses, 30, FPS, lost_until=3, lost_from=20)
+    assert [(e["type"], e["start"], e["end"]) for e in events] == [
+        ("lost", 0.0, 0.3), ("still", 0.3, 1.0), ("gap", 1.0, 1.1),
+        ("still", 1.1, 2.0), ("lost", 2.0, 3.0),
+    ]
 
 
 # ---------- pipeline ----------
@@ -276,17 +377,25 @@ def _fake_pose(frame, box):
     return _pose(140)
 
 
+def _analyze(tmp_path, source, selection=CLICK, detector=_fake_detector, **kwargs):
+    return pipeline.analyze(
+        source, tmp_path / "out", detector=detector, pose=_fake_pose,
+        selection=selection, **kwargs,
+    )
+
+
 def test_pipeline_writes_a_playable_video_and_consistent_results(tmp_path):
-    source = _video(tmp_path / "in.mp4")
     seen = []
-    summary = pipeline.analyze(
-        source, tmp_path / "out", detector=_fake_detector, pose=_fake_pose,
+    summary = _analyze(
+        tmp_path, _video(tmp_path / "in.mp4"),
         progress=lambda fraction, stage: seen.append(fraction),
     )
     assert seen == sorted(seen) and 0 < seen[-1] <= 1
     assert summary["video"]["frames"] == 20
-    assert summary["tracking"]["tracked_fraction"] == 1.0
-    assert summary["pose"]["usable_fraction_of_tracked"] == 1.0
+    assert summary["selection"] == {**CLICK, "frame": 10, "box": [100, 40, 180, 220]}
+    assert summary["tracking"]["status"] == "followed_whole_video"
+    assert summary["tracking"]["followed_fraction"] == 1.0
+    assert summary["pose"]["usable_fraction_of_followed"] == 1.0
     capture = cv2.VideoCapture(str(tmp_path / "out" / "annotated.webm"))
     decoded = 0
     while capture.read()[0]:
@@ -300,22 +409,73 @@ def test_pipeline_writes_a_playable_video_and_consistent_results(tmp_path):
     assert events[-1]["end"] == 2.0
 
 
+def test_pipeline_produces_no_pose_after_tracking_is_lost(tmp_path):
+    calls = []
+
+    def detector(frame):
+        calls.append(1)
+        second = [(110, 40, 190, 220)] if len(calls) > 15 else []
+        return _det((100, 40, 180, 220), *second)
+
+    summary = _analyze(tmp_path, _video(tmp_path / "in.mp4"), detector=detector)
+    assert summary["tracking"]["status"] == "lost"
+    assert summary["tracking"]["lost_after"]["time"] == 1.5
+    assert summary["pose"]["frames_estimated"] == 15
+    lines = (tmp_path / "out" / "poses.jsonl").read_text().splitlines()
+    assert max(json.loads(line)["frame"] for line in lines) == 14
+    events = json.loads((tmp_path / "out" / "timeline.json").read_text())
+    assert events[-1] == {"type": "lost", "label": "Tracking lost: not followed",
+                          "start": 1.5, "end": 2.0}
+
+
+@pytest.mark.parametrize("selection", [None, {}])
+def test_pipeline_will_not_run_without_a_selection(tmp_path, selection):
+    def detector(frame):
+        raise AssertionError("must not be processed")
+
+    with pytest.raises(validate.InvalidVideo, match="No batter was selected"):
+        _analyze(tmp_path, _video(tmp_path / "in.mp4"), selection, detector)
+    assert not (tmp_path / "out").exists()
+
+
+def test_a_bad_click_fails_before_the_rest_of_the_video_is_processed(tmp_path):
+    calls = []
+
+    def detector(frame):
+        calls.append(1)
+        return _det()
+
+    source = _video(tmp_path / "in.mp4", frames=60)
+    with pytest.raises(tracking.InvalidSelection, match="No person"):
+        _analyze(tmp_path, source, {**CLICK, "t": 1.0}, detector)
+    assert len(calls) == 13  # up to 0.2 s past the click
+    assert not (tmp_path / "out" / "annotated.webm").exists()
+
+
+def test_a_bad_click_is_shown_to_the_user_on_the_failed_job(client, store, clip):
+    job_id = _upload(client, clip, x=0.99, y=0.01).json()["job_id"]
+
+    def analyzer(source, out_dir, *, selection, progress):
+        return pipeline.analyze(
+            source, out_dir, detector=_fake_detector, pose=_fake_pose,
+            selection=selection, progress=progress,
+        )
+
+    worker.run_one(store, analyzer)
+    job = client.get(f"/api/video/jobs/{job_id}").json()
+    assert job["status"] == "failed" and "No person was detected" in job["error"]
+    assert "artifacts" not in job
+
+
 def test_pipeline_enforces_the_length_limit_while_decoding(tmp_path, monkeypatch):
     source = _video(tmp_path / "in.mp4", frames=40)
     monkeypatch.setattr(config, "MAX_SECONDS", 1)
     with pytest.raises(validate.InvalidVideo, match="longer"):
-        pipeline.analyze(source, tmp_path / "out", detector=_fake_detector, pose=_fake_pose)
-
-
-def test_pipeline_with_nobody_in_view(tmp_path):
-    source = _video(tmp_path / "in.mp4")
-    summary = pipeline.analyze(
-        source, tmp_path / "out", detector=lambda frame: _det(), pose=_fake_pose
-    )
-    assert summary["batter"]["method"] == "none"
-    assert summary["pose"]["frames_estimated"] == 0
+        _analyze(tmp_path, source)
 
 
 def test_static_pages(client):
     for path in ("/video/", "/video/video.js", "/video/video.css", "/cricket/"):
         assert client.get(path).status_code == 200
+    page = client.get("/video/").text
+    assert 'id="send" disabled' in page  # nothing can be sent before a batter is selected

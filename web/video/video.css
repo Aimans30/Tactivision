@@ -15,7 +15,8 @@
 progress { width: 10rem; vertical-align: middle; }
 .bar { display: flex; height: 0.8rem; margin: 0.4rem 0; position: relative; cursor: pointer; }
 .bar span { height: 100%; }
-.not_visible { background: transparent; border-block: 1px solid var(--line); }
+.gap { background: transparent; border-block: 1px solid var(--line); }
+.lost { background: repeating-linear-gradient(45deg, #c0392b 0 3px, transparent 3px 7px); }
 .no_pose { background: var(--line); }
 .still { background: #7a8a9a; }
 .moving { background: #2f7fc1; }

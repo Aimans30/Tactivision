@@ -96,11 +96,14 @@ async def create_job(
     request: Request,
     filename: str = Query(..., min_length=1, max_length=255),
     x: float | None = Query(None, ge=0, le=1, description="clicked point, fraction of width"),
-    y: float | None = Query(None, ge=0, le=1),
+    y: float | None = Query(None, ge=0, le=1, description="fraction of height"),
     t: float | None = Query(None, ge=0, le=config.MAX_SECONDS, description="seconds"),
     store: JobStore = Depends(get_store),
 ) -> dict:
-    """The request body is the video file itself, as ``application/octet-stream``."""
+    """The request body is the video file itself, as ``application/octet-stream``.
+
+    ``x``, ``y`` and ``t`` (where and when the user clicked the batter) are required.
+    """
     _require_enabled()
     # A content type that a cross-site form cannot send.
     content_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
@@ -112,9 +115,8 @@ async def create_job(
         raise HTTPException(
             400, "Unsupported video type. Allowed: " + ", ".join(config.ALLOWED_EXTENSIONS)
         )
-    given = [v is not None for v in (x, y, t)]
-    if any(given) and not all(given):
-        raise HTTPException(400, "give all of x, y and t, or none")
+    if x is None or y is None or t is None:
+        raise HTTPException(400, "Select the batter first: x, y and t are all required.")
     if store.pending() >= config.MAX_PENDING_JOBS:
         raise HTTPException(429, "Too many videos are already waiting.")
 
@@ -124,9 +126,11 @@ async def create_job(
     try:
         await _receive(request, partial)
         video = await run_in_threadpool(probe, partial, extension)
+        if video["duration_seconds"] is not None and t > video["duration_seconds"]:
+            raise InvalidVideo("The selected time is after the end of the video.")
         job = store.create(
             partial, filename=name, extension=extension, video=video,
-            selection={"x": x, "y": y, "t": t} if all(given) else None,
+            selection={"x": x, "y": y, "t": t},
         )
     except InvalidVideo as exc:
         raise HTTPException(400, str(exc)) from None

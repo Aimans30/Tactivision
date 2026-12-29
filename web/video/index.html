@@ -10,7 +10,7 @@
 <body>
   <header>
     <h1>Cricket video analysis</h1>
-    <p>Follows one batter, draws body landmarks and marks when they move. It does not score
+    <p>Follows the batter you click, draws body landmarks and marks when they move. It stops when it can no longer tell who is who. It does not score
       technique or recognise shots, and tracking can jump to another player.
       <a href="../cricket/">Cricket statistics</a></p>
     <p id="service" role="status">Loading…</p>
@@ -22,10 +22,11 @@
       <form id="upload">
         <div class="row">
           <label>Video file <input type="file" id="file" required accept=".mp4,.mov,.webm,.mkv,.avi" /></label>
-          <button type="submit" id="send">Analyse</button>
+          <button type="submit" id="send" disabled>Analyse</button>
           <button type="button" id="clearPoint" hidden>Clear selected batter</button>
         </div>
-        <p id="hint">Choose a video. Then pause on a clear frame and click the batter.</p>
+        <p id="hint">Step 1: choose a video. Step 2: click the batter. Step 3: analyse.</p>
+        <p id="why" role="status">Choose a video to begin.</p>
         <div id="previewBox" class="frame" hidden>
           <video id="preview" muted playsinline preload="metadata"></video>
           <span id="marker" hidden></span>

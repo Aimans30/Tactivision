@@ -12,7 +12,8 @@ MIN_SCORE = 0.3
 FAST_HANDS = 4.0  # torso lengths per second, relative to the hips
 STILL = 0.6
 LABELS = {
-    "not_visible": "Batter not visible",
+    "lost": "Tracking lost: not followed",
+    "gap": "Gap: player not detected",
     "no_pose": "Visible, pose unclear",
     "still": "Still",
     "moving": "Moving",
@@ -47,14 +48,22 @@ def hand_speeds(poses: dict[int, np.ndarray], total: int, fps: float) -> np.ndar
     return speeds
 
 
-def build(present: set[int], poses: dict[int, np.ndarray], total: int, fps: float) -> list[dict]:
-    """Consecutive segments covering the whole video."""
+def build(
+    present: set[int], poses: dict[int, np.ndarray], total: int, fps: float,
+    *, lost_until: int = 0, lost_from: int | None = None,
+) -> list[dict]:
+    """Consecutive segments covering the whole video.
+
+    Frames before ``lost_until`` and from ``lost_from`` on are those given up on.
+    """
+    lost_from = total if lost_from is None else lost_from
     speeds = hand_speeds(poses, total, fps)
     half = max(1, round(0.1 * fps))
     states = []
     for index in range(total):
         if index not in present:
-            states.append("not_visible")
+            lost = index < lost_until or index >= lost_from
+            states.append("lost" if lost else "gap")
             continue
         window = speeds[max(0, index - half) : index + half + 1]
         if not np.isfinite(window).any():
@@ -70,11 +79,13 @@ def build(present: set[int], poses: dict[int, np.ndarray], total: int, fps: floa
             runs[-1][2] = index + 1
         else:
             runs.append([state, index, index + 1])
-    # Absorb flickers shorter than 0.2 s into the segment before them.
+    # Absorb movement flickers shorter than 0.2 s into the segment before them. Gaps and
+    # losses are never hidden or extended.
     shortest = max(2, round(0.2 * fps))
     merged: list[list] = []
     for run in runs:
-        if merged and (run[2] - run[1] < shortest and run[0] != "fast_hands"):
+        flicker = run[2] - run[1] < shortest and run[0] not in ("fast_hands", "gap", "lost")
+        if merged and flicker and merged[-1][0] not in ("gap", "lost"):
             merged[-1][2] = run[2]
         elif merged and merged[-1][0] == run[0]:
             merged[-1][2] = run[2]

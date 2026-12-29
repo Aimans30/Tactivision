@@ -1,148 +1,191 @@
-"""Link person boxes across frames and choose which track is the batter.
+"""Follow the one person the user clicked, and stop when it can no longer be trusted.
 
-A plain overlap tracker: it has no appearance model, so identities can swap when people
-cross. Choosing the batter is either the person the user clicked or a labelled guess.
+There is no appearance model: people in similar clothing cannot be told apart. So the
+follower is deliberately cautious. It moves outwards from the clicked frame, forwards and
+backwards, and gives up for good in that direction when
+
+- another person of similar size overlaps the one being followed,
+- two detections could both be them,
+- their box changes size abruptly, or
+- they are not detected for more than half a second.
+
+A short miss with nobody else around is bridged and reported as a gap. These rules catch
+many mistakes, not all: a followed stretch is still unverified.
 """
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import numpy as np
-from scipy.optimize import linear_sum_assignment
 
 from tactivision.video_analysis.models import iou_matrix
+from tactivision.video_analysis.validate import InvalidVideo
 
 Track = dict[int, np.ndarray]  # frame index -> (x1, y1, x2, y2)
 
+CLICK_WINDOW_SECONDS = 0.2
+MAX_MISS_SECONDS = 0.5
+MIN_IOU = 0.3
+SIMILAR_HEIGHT = (0.6, 1.6)  # someone much smaller is far away and not a likely confusion
+MAX_OVERLAP = 0.45  # of the smaller box
+SIZE_CHANGE = (0.7, 1.4)  # against the recent median height
 
-def link(detections: list[np.ndarray], fps: float, *, min_iou: float = 0.3) -> list[Track]:
-    """Tracks from per-frame detections. A track ends after half a second unmatched."""
-    max_gap = max(1, round(0.5 * fps))
-    finished: list[Track] = []
-    active: list[Track] = []
-    for index, found in enumerate(detections):
-        boxes = np.asarray(found, float).reshape(-1, 5)[:, :4] if len(found) else np.empty((0, 4))
-        still = []
-        for track in active:
-            (still if index - next(reversed(track)) <= max_gap else finished).append(track)
-        active = still
-        unmatched = set(range(len(boxes)))
-        if active and len(boxes):
-            last = np.array([track[next(reversed(track))] for track in active])
-            overlap = iou_matrix(last, boxes)
-            for row, column in zip(*linear_sum_assignment(-overlap)):
-                if overlap[row, column] >= min_iou:
-                    active[row][index] = boxes[column]
-                    unmatched.discard(int(column))
-        active.extend({index: boxes[i]} for i in sorted(unmatched))
-    return finished + active
+REASONS = {
+    "overlap": "another person overlapped the selected player",
+    "ambiguous": "two detected people could both have been the selected player",
+    "size": "the player's outline changed size abruptly",
+    "missing": "the selected player was not detected",
+}
 
 
-def _centre(box: np.ndarray) -> np.ndarray:
-    return (box[:2] + box[2:]) / 2
+class InvalidSelection(InvalidVideo):
+    """The click does not pick out exactly one person. The message is shown to the user."""
 
 
-def _clicked(tracks: list[Track], point: np.ndarray, frame: int, window: int) -> int | None:
-    """The track whose box holds ``point`` nearest to ``frame``; smallest box on a tie."""
-    best = None
-    for number, track in enumerate(tracks):
-        for index, box in track.items():
-            gap = abs(index - frame)
-            if gap > window:
-                continue
-            pad = 0.05 * (box[2:] - box[:2])
-            if np.all(point >= box[:2] - pad) and np.all(point <= box[2:] + pad):
-                key = (gap, float(np.prod(box[2:] - box[:2])), number)
-                best = key if best is None else min(best, key)
-    return None if best is None else best[2]
+def _boxes(found: np.ndarray) -> np.ndarray:
+    return np.asarray(found, float).reshape(-1, 5)[:, :4] if len(found) else np.empty((0, 4))
 
 
-def _guess(tracks: list[Track], total: int, size: tuple[int, int]) -> int:
-    """Favour someone who is on screen a lot, large, and near the middle."""
-    width, height = size
-
-    def score(track: Track) -> float:
-        boxes = np.array(list(track.values()))
-        tall = np.median(boxes[:, 3] - boxes[:, 1]) / height
-        centre = np.median((boxes[:, :2] + boxes[:, 2:]) / 2, axis=0)
-        off = np.linalg.norm(centre / (width, height) - 0.5)
-        return len(track) / total * tall * max(0.0, 1.0 - off)
-
-    return max(range(len(tracks)), key=lambda i: score(tracks[i]))
+def _height(box: np.ndarray) -> float:
+    return float(max(box[3] - box[1], 1e-6))
 
 
-def _stitch(tracks: list[Track], chosen: int, fps: float) -> tuple[Track, int]:
-    """Join short fragments that continue the chosen track where it stopped or started."""
-    merged = dict(tracks[chosen])
-    used, joins = {chosen}, 0
-    while True:
-        first, last = min(merged), max(merged)
-        candidates = []
-        for number, track in enumerate(tracks):
-            if number in used:
-                continue
-            if min(track) > last:
-                gap, mine, theirs = min(track) - last, merged[last], track[min(track)]
-            elif max(track) < first:
-                gap, mine, theirs = first - max(track), merged[first], track[max(track)]
-            else:
-                continue
-            height = mine[3] - mine[1]
-            distance = np.linalg.norm(_centre(mine) - _centre(theirs))
-            similar = 0.7 <= (theirs[3] - theirs[1]) / max(height, 1e-6) <= 1.4
-            if gap <= fps and distance <= 0.6 * height and similar:
-                candidates.append((gap, distance, number))
-        if not candidates:
-            return dict(sorted(merged.items())), joins
-        number = min(candidates)[2]
-        merged.update(tracks[number])
-        used.add(number)
-        joins += 1
+def crowded(box: np.ndarray, others: np.ndarray) -> bool:
+    """Whether someone of similar size overlaps ``box`` enough to be confused with them."""
+    for other in others:
+        if not SIMILAR_HEIGHT[0] <= _height(other) / _height(box) <= SIMILAR_HEIGHT[1]:
+            continue
+        overlap = np.prod(np.clip(
+            np.minimum(box[2:], other[2:]) - np.maximum(box[:2], other[:2]), 0, None
+        ))
+        smaller = min(np.prod(box[2:] - box[:2]), np.prod(other[2:] - other[:2]))
+        if overlap > MAX_OVERLAP * smaller:
+            return True
+    return False
 
 
-def select_batter(
-    tracks: list[Track], *, total: int, size: tuple[int, int], fps: float,
-    selection: dict | None = None,
-) -> tuple[Track, dict]:
-    """The batter's boxes and how they were chosen.
+def anchor(
+    detections: Sequence[np.ndarray], selection: dict, size: tuple[int, int], fps: float
+) -> tuple[int, np.ndarray]:
+    """The frame and box of the clicked person.
 
-    ``selection`` is ``{"x": 0..1, "y": 0..1, "t": seconds}`` from the user's click.
+    ``selection`` is ``{"x": 0..1, "y": 0..1, "t": seconds}``. ``detections`` need only
+    reach the end of the click window.
     """
-    if not tracks:
-        return {}, {"method": "none", "note": "No person was detected.", "stitched": 0}
-    chosen, method, note = None, "guess", (
-        "Automatic guess, often a fielder or umpire when several people are in view. "
-        "Check it, and upload again with a click on the batter if it is wrong."
+    point = np.array([selection["x"] * size[0], selection["y"] * size[1]])
+    clicked = round(selection["t"] * fps)
+    window = round(CLICK_WINDOW_SECONDS * fps)
+    nearby = range(max(0, clicked - window), min(len(detections), clicked + window + 1))
+    for index in sorted(nearby, key=lambda i: (abs(i - clicked), i)):
+        boxes = _boxes(detections[index])
+        hits = [
+            i for i, box in enumerate(boxes)
+            if np.all(point >= box[:2]) and np.all(point <= box[2:])
+        ]
+        if not hits:
+            continue
+        if len(hits) > 1:
+            raise InvalidSelection(
+                "More than one person is at the clicked point. Upload again and click where "
+                "the batter is not overlapped by anyone."
+            )
+        box = boxes[hits[0]]
+        if crowded(box, np.delete(boxes, hits[0], axis=0)):
+            raise InvalidSelection(
+                "Another person overlaps the batter at that moment. Upload again and choose "
+                "a frame where the batter stands clear."
+            )
+        return index, box
+    raise InvalidSelection(
+        "No person was detected where you clicked. Upload again and click on the batter's "
+        "body in a clear frame."
     )
-    if selection:
-        point = np.array([selection["x"] * size[0], selection["y"] * size[1]])
-        chosen = _clicked(tracks, point, round(selection["t"] * fps), round(0.5 * fps))
-        if chosen is not None:
-            method, note = "click", "The person you clicked."
+
+
+def _walk(
+    detections: Sequence[np.ndarray], start: int, box: np.ndarray, step: int, fps: float
+) -> tuple[Track, dict | None]:
+    """Follow from ``start`` in one direction until the end of the video or a loss."""
+    allowed_misses = round(MAX_MISS_SECONDS * fps)
+    track: Track = {}
+    last, heights, missed = box, [_height(box)], 0
+    index = start + step
+    while 0 <= index < len(detections):
+        boxes = _boxes(detections[index])
+        overlap = iou_matrix(last, boxes)[0] if len(boxes) else np.empty(0)
+        candidates = list(np.flatnonzero(overlap >= MIN_IOU))
+        if not candidates and missed:
+            # After a miss the player may have moved on: also accept a box close by.
+            centre = (last[:2] + last[2:]) / 2
+            candidates = [
+                i for i, other in enumerate(boxes)
+                if np.linalg.norm((other[:2] + other[2:]) / 2 - centre) <= 0.6 * _height(last)
+            ]
+        reason = None
+        if len(candidates) > 1:
+            reason = "ambiguous"
+        elif candidates:
+            found = boxes[candidates[0]]
+            ratio = _height(found) / float(np.median(heights[-5:]))
+            if crowded(found, np.delete(boxes, candidates[0], axis=0)):
+                reason = "overlap"
+            elif not SIZE_CHANGE[0] <= ratio <= SIZE_CHANGE[1]:
+                reason = "size"
+            else:
+                track[index] = last = found
+                heights.append(_height(found))
+                missed = 0
         else:
-            note = ("No detected person was at the clicked point, so this is an automatic "
-                    "guess: check that it is the batter.")
-    if chosen is None:
-        chosen = _guess(tracks, total, size)
-    track, stitched = _stitch(tracks, chosen, fps)
-    return track, {"method": method, "note": note, "stitched": stitched}
+            missed += 1
+            if missed > allowed_misses:
+                reason = "missing"
+        if reason:
+            # For a miss, the loss began at the first frame without the player.
+            at = index - step * (missed - 1) if reason == "missing" else index
+            return track, {"frame": at, "reason": reason}
+        index += step
+    return track, None
 
 
-def continuity(track: Track, total: int, fps: float) -> dict:
-    """Coverage and gaps of the chosen track. Says nothing about identity being right."""
+def follow(
+    detections: Sequence[np.ndarray], start: int, box: np.ndarray, fps: float
+) -> tuple[Track, dict | None, dict | None]:
+    """The followed boxes, the loss before the click (if any) and the loss after it."""
+    after, lost_after = _walk(detections, start, box, 1, fps)
+    before, lost_before = _walk(detections, start, box, -1, fps)
+    track = dict(sorted({**before, start: box, **after}.items()))
+    return track, lost_before, lost_after
+
+
+def report(
+    track: Track, lost_before: dict | None, lost_after: dict | None, total: int, fps: float
+) -> dict:
+    """What was and was not followed. Nothing here shows the identity is right."""
+    first, last = min(track), max(track)
     present = np.zeros(total, bool)
-    present[[i for i in track if i < total]] = True
+    present[list(track)] = True
     gaps, run = [], 0
-    if present.any():
-        first, last = np.flatnonzero(present)[[0, -1]]
-        for value in present[first : last + 1]:
-            if not value:
-                run += 1
-            elif run:
-                gaps.append(run)
-                run = 0
+    for value in present[first : last + 1]:
+        if not value:
+            run += 1
+        elif run:
+            gaps.append(run)
+            run = 0
+
+    def described(loss: dict | None) -> dict | None:
+        if loss is None:
+            return None
+        return {"time": round(loss["frame"] / fps, 2), "reason": REASONS[loss["reason"]]}
+
     return {
-        "frames_with_batter": int(present.sum()),
-        "tracked_fraction": round(float(present.mean()), 4) if total else 0.0,
+        "status": "lost" if lost_before or lost_after else "followed_whole_video",
+        "lost_before": described(lost_before),
+        "lost_after": described(lost_after),
+        "followed_from": round(first / fps, 2),
+        "followed_until": round((last + 1) / fps, 2),
+        "frames_followed": len(track),
+        "followed_fraction": round(len(track) / total, 4),
         "gaps": len(gaps),
         "longest_gap_seconds": round(max(gaps, default=0) / fps, 2),
     }
