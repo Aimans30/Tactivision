@@ -27,7 +27,6 @@ def test_health(client: TestClient):
     assert body["status"] == "ok"
     assert body["processed_root"] == "data/processed"
     assert "C:" not in body["processed_root"]
-    assert "uploads_enabled" in body
     assert "bundle_runs" in body
     assert isinstance(body["bundle_runs"], int)
     assert "llm_polish" in body

@@ -8,31 +8,15 @@ from __future__ import annotations
 import mimetypes
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from tactivision.analytics.io import load_csv, load_json, load_jsonl
 from tactivision.analytics.qa import answer_question, load_context, llm_api_key
-from tactivision.api.uploads import (
-    ALLOWED_EXTENSIONS,
-    DEFAULT_MAX_SECONDS,
-    MAX_UPLOAD_BYTES,
-    UPLOADS_ENABLED,
-    ensure_run_slot_free,
-    extension_allowed,
-    new_upload_run_id,
-    parse_max_seconds,
-    public_error_message,
-    sanitize_upload_filename,
-    upload_destination,
-    uploads_disabled_reason,
-)
 from tactivision.cricket.api import router as cricket_router
-from tactivision.pipeline.match_pipeline import run_match_pipeline
-from tactivision.video.reader import VideoReader
+from tactivision.pipeline.paths import validate_run_id
 
 ROOT = Path(__file__).resolve().parents[3]
 PROCESSED = ROOT / "data" / "processed"
@@ -44,14 +28,7 @@ app = FastAPI(
     description="Model-derived football analytics over processed match clips.",
     version="0.2.0",
 )
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-
+# No CORS middleware: the bundled UI is served from the same origin.
 app.include_router(cricket_router)
 
 
@@ -60,9 +37,15 @@ class AskBody(BaseModel):
 
 
 def _match_dir(match_id: str) -> Path:
-    path = PROCESSED / match_id
-    if not path.is_dir():
-        raise HTTPException(404, f"Unknown match_id: {match_id}")
+    """The run folder for ``match_id``, which must be a direct child of ``PROCESSED``."""
+    try:
+        if validate_run_id(match_id) != match_id:
+            raise ValueError("surrounding whitespace")
+        path = (PROCESSED / match_id).resolve()
+        if path.parent != PROCESSED.resolve() or not path.is_dir():
+            raise ValueError("not a run folder")
+    except (ValueError, OSError):
+        raise HTTPException(404, "Unknown match_id") from None
     return path
 
 
@@ -151,7 +134,6 @@ def health() -> dict:
     return {
         "status": "ok",
         "processed_root": "data/processed",
-        "uploads_enabled": UPLOADS_ENABLED and uploads_disabled_reason() is None,
         "bundle_runs": demo_runs,
         "llm_polish": bool(llm_api_key()),
         "llm_provider": "gemini" if llm_api_key() else None,
@@ -271,116 +253,18 @@ def list_viz(match_id: str) -> dict:
 
 @app.get("/api/matches/{match_id}/file")
 def get_file(match_id: str, path: str = Query(..., description="Relative path under match dir")):
-    root = _match_dir(match_id).resolve()
-    target = (root / path).resolve()
-    if not str(target).startswith(str(root)) or not target.is_file():
+    root = _match_dir(match_id)
+    try:
+        target = (root / path).resolve()
+        found = target.is_relative_to(root) and target.is_file()
+    except (ValueError, OSError):
+        found = False
+    if not found:
         raise HTTPException(404, "file not found")
     if target.suffix.lower() not in {".png", ".jpg", ".jpeg", ".mp4", ".json", ".csv", ".jsonl"}:
         raise HTTPException(403, "file type not allowed")
     media_type = mimetypes.guess_type(str(target))[0] or "application/octet-stream"
     return FileResponse(target, media_type=media_type, filename=target.name)
-
-
-@app.post("/api/runs")
-async def create_run_from_upload(
-    video: UploadFile = File(...),
-    max_seconds: str | None = Form(default=str(DEFAULT_MAX_SECONDS)),
-):
-    """Upload a local football clip and run the canonical match pipeline (blocking).
-
-    Portfolio/demo only: the HTTP request waits until processing finishes.
-    Disabled on cloud deploys without model weights (see TACTIVISION_UPLOADS_ENABLED).
-    """
-    try:
-        original_name = sanitize_upload_filename(video.filename)
-    except ValueError as exc:
-        raise HTTPException(400, public_error_message(exc)) from exc
-
-    if not extension_allowed(original_name):
-        raise HTTPException(
-            400,
-            "Unsupported video type. Allowed: " + ", ".join(sorted(ALLOWED_EXTENSIONS)),
-        )
-
-    blocked = uploads_disabled_reason()
-    if blocked:
-        raise HTTPException(503, blocked)
-
-    try:
-        limit = parse_max_seconds(max_seconds)
-    except ValueError as exc:
-        raise HTTPException(400, public_error_message(exc)) from exc
-
-    run_id = new_upload_run_id(processed_root=PROCESSED)
-    try:
-        ensure_run_slot_free(run_id, processed_root=PROCESSED)
-        dest = upload_destination(run_id, original_name)
-    except ValueError as exc:
-        raise HTTPException(400, public_error_message(exc)) from exc
-
-    size = 0
-    try:
-        with dest.open("wb") as handle:
-            while True:
-                chunk = await video.read(1024 * 1024)
-                if not chunk:
-                    break
-                size += len(chunk)
-                if size > MAX_UPLOAD_BYTES:
-                    handle.close()
-                    dest.unlink(missing_ok=True)
-                    raise HTTPException(
-                        413,
-                        f"Upload exceeds maximum size ({MAX_UPLOAD_BYTES // (1024 * 1024)} MB).",
-                    )
-                handle.write(chunk)
-    except HTTPException:
-        raise
-    except Exception as exc:
-        dest.unlink(missing_ok=True)
-        raise HTTPException(400, public_error_message(exc)) from exc
-    finally:
-        await video.close()
-
-    if size <= 0:
-        dest.unlink(missing_ok=True)
-        raise HTTPException(400, "Uploaded file is empty.")
-
-    try:
-        with VideoReader(dest) as reader:
-            meta = reader.metadata()
-            if meta.width <= 0 or meta.height <= 0 or meta.fps <= 0:
-                raise ValueError("Video has no usable width/height/fps")
-    except HTTPException:
-        raise
-    except Exception as exc:
-        dest.unlink(missing_ok=True)
-        raise HTTPException(400, f"Unreadable video: {public_error_message(exc)}") from exc
-
-    try:
-        summary = run_match_pipeline(
-            dest,
-            run_id,
-            processed_root=PROCESSED,
-            max_seconds=limit,
-            skip_detection=True,
-            write_previews=True,
-        )
-    except Exception as exc:
-        raise HTTPException(500, f"Processing failed: {public_error_message(exc)}") from exc
-
-    return {
-        "run_id": run_id,
-        "status": "completed",
-        "source_filename": original_name,
-        "max_seconds": limit,
-        "runtime_seconds": (summary or {}).get("runtime_seconds"),
-        "match_bundle": (summary or {}).get("match_bundle"),
-        "note": (
-            "Local portfolio processing only — not cloud infrastructure. "
-            "Long clips are slow; analytics remain model-derived / heuristic."
-        ),
-    }
 
 
 # Mount UI last so /api routes take precedence.

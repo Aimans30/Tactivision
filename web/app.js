@@ -47,18 +47,6 @@ function asBool(v) {
   return v === true || v === "True" || v === "true" || v === 1 || v === "1";
 }
 
-function formatBytes(bytes) {
-  if (!Number.isFinite(bytes)) return "";
-  const units = ["B", "KB", "MB", "GB"];
-  let n = bytes;
-  let i = 0;
-  while (n >= 1024 && i < units.length - 1) {
-    n /= 1024;
-    i += 1;
-  }
-  return `${n.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
-}
-
 function tag(label, kind = "muted") {
   return `<span class="tag tag-${kind}">${escapeHtml(label)}</span>`;
 }
@@ -793,172 +781,10 @@ async function refreshMatchList({ selectId = null } = {}) {
   return usable;
 }
 
-/* ---------- upload: dropzone + progress ---------- */
-
-function setUploadStatus(msg, { error = false, ok = false } = {}) {
-  const el = $("#uploadStatus");
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.toggle("error", error);
-  el.classList.toggle("ok", ok);
-}
-
-function showDropzoneFile(file) {
-  const dropzone = $("#dropzone");
-  const prompt = $("#dzPrompt");
-  const fileRow = $("#dzFile");
-  if (!file) {
-    dropzone.classList.remove("has-file");
-    prompt.hidden = false;
-    fileRow.hidden = true;
-    return;
-  }
-  dropzone.classList.add("has-file");
-  prompt.hidden = true;
-  fileRow.hidden = false;
-  $("#dzFileName").textContent = file.name;
-  $("#dzFileSize").textContent = formatBytes(file.size);
-}
-
-function wireDropzone() {
-  const dropzone = $("#dropzone");
-  const input = $("#uploadFile");
-  if (!dropzone || !input) return;
-
-  input.addEventListener("change", () => showDropzoneFile(input.files?.[0] || null));
-
-  ["dragenter", "dragover"].forEach((evName) =>
-    dropzone.addEventListener(evName, (ev) => {
-      ev.preventDefault();
-      dropzone.classList.add("dragover");
-    })
-  );
-  ["dragleave", "dragend"].forEach((evName) =>
-    dropzone.addEventListener(evName, () => dropzone.classList.remove("dragover"))
-  );
-  dropzone.addEventListener("drop", (ev) => {
-    ev.preventDefault();
-    dropzone.classList.remove("dragover");
-    const file = ev.dataTransfer?.files?.[0];
-    if (!file) return;
-    try {
-      const dt = new DataTransfer();
-      dt.items.add(file);
-      input.files = dt.files;
-    } catch (_) {
-      /* older browsers: fall back to native picker */
-    }
-    showDropzoneFile(file);
-  });
-
-  $("#dzFileClear")?.addEventListener("click", (ev) => {
-    ev.preventDefault();
-    ev.stopPropagation();
-    input.value = "";
-    showDropzoneFile(null);
-  });
-}
-
-function setUploadProgress({ visible, pct = null, indeterminate = false } = {}) {
-  const wrap = $("#uploadProgress");
-  const bar = $("#uploadProgressBar");
-  if (!wrap || !bar) return;
-  wrap.hidden = !visible;
-  wrap.classList.toggle("indeterminate", indeterminate);
-  if (!indeterminate && pct != null) bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
-  if (!visible) bar.style.width = "0%";
-}
-
-function wireUploadForm() {
-  const form = $("#uploadForm");
-  if (!form) return;
-  form.addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    const fileInput = $("#uploadFile");
-    const file = fileInput?.files?.[0];
-    const btn = $("#uploadBtn");
-    const limit = $("#uploadLimit")?.value || "30";
-    if (!file) {
-      setUploadStatus("Choose a video file first.", { error: true });
-      showToast("Choose a video file first.", { type: "error" });
-      return;
-    }
-    btn.disabled = true;
-    setUploadStatus("Uploading video…");
-    setStatus("Uploading video…");
-    setUploadProgress({ visible: true, pct: 0 });
-
-    const body = new FormData();
-    body.append("video", file, file.name);
-    body.append("max_seconds", limit);
-
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/runs");
-
-    xhr.upload.addEventListener("progress", (e) => {
-      if (!e.lengthComputable) return;
-      const pct = (e.loaded / e.total) * 100;
-      setUploadProgress({ visible: true, pct });
-      if (pct >= 100) {
-        setUploadStatus(
-          `Processing video locally (limit: ${
-            limit === "full" ? "full, capped at 5 min" : `${limit}s`
-          }). This request waits until the run finishes…`
-        );
-        setStatus("Processing video… building analytics…");
-        setUploadProgress({ visible: true, indeterminate: true });
-      }
-    });
-
-    xhr.addEventListener("load", async () => {
-      let payload = null;
-      try {
-        payload = JSON.parse(xhr.responseText);
-      } catch (_) {
-        payload = null;
-      }
-      if (xhr.status < 200 || xhr.status >= 300) {
-        const detail = (payload && (payload.detail || payload.message)) || `${xhr.status} upload failed`;
-        const msg = typeof detail === "string" ? detail : JSON.stringify(detail);
-        setUploadStatus(msg, { error: true });
-        setStatus(msg, { error: true });
-        showToast(msg, { type: "error" });
-        setUploadProgress({ visible: false });
-        btn.disabled = false;
-        return;
-      }
-      const runId = payload.run_id;
-      setUploadStatus(`Completed — run ready: ${runId}`, { ok: true });
-      setStatus(`Run ready: ${runId}`);
-      showToast(`Run ready: ${runId}`, { type: "ok" });
-      setUploadProgress({ visible: false });
-      try {
-        await refreshMatchList({ selectId: runId });
-        await loadMatch(runId);
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    xhr.addEventListener("error", () => {
-      const msg = "Upload failed — network error.";
-      setUploadStatus(msg, { error: true });
-      setStatus(msg, { error: true });
-      showToast(msg, { type: "error" });
-      setUploadProgress({ visible: false });
-      btn.disabled = false;
-    });
-
-    xhr.send(body);
-  });
-}
-
 /* ---------- init ---------- */
 
 async function init() {
   setStatus("Discovering processed runs…");
-  wireUploadForm();
-  wireDropzone();
   wireTabKeyboard();
 
   const select = $("#matchSelect");
@@ -1008,12 +834,12 @@ async function init() {
 
   const usable = await refreshMatchList();
   if (!usable.length) {
-    setStatus("No processed runs yet — upload a short clip to create one.", { error: false });
+    setStatus("No processed runs yet.", { error: false });
     setMediaEmpty(true);
     renderRunMeta();
     $("#tab-overview").innerHTML =
       panelHead("Overview", "chart", [tag("Waiting for a run", "muted")]) +
-      insufficient("No processed matches found. Upload a short football clip above, or run scripts/run_pipeline.py.");
+      insufficient("No processed matches found. Create one with scripts/run_pipeline.py.");
     return;
   }
 
