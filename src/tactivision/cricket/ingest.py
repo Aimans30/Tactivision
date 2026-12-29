@@ -18,6 +18,7 @@ import duckdb
 import pyarrow as pa
 
 from tactivision.cricket import SCHEMA_VERSION
+from tactivision.cricket.history import build_history
 from tactivision.cricket.parse import parse_match
 
 _STR, _INT, _BOOL = pa.string(), pa.int32(), pa.bool_()
@@ -149,6 +150,7 @@ def ingest_archive(
                 len(failures),
             ],
         )
+        build_history(con)
         counts = {t: con.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in SCHEMAS}
     except BaseException:
         con.close()

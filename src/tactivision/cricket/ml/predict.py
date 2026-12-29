@@ -53,7 +53,9 @@ class Predictor:
         seq: int,
         upcoming: dict | None = None,
     ) -> dict:
-        """Features for delivery ``seq``, computed from a copy of the data that stops there.
+        """Features for delivery ``seq``, computed from this match's data up to that point.
+
+        Earlier matches come from the precomputed history tables.
 
         ``upcoming`` (over_no, batter_id, non_striker_id, bowler_id) describes a delivery that
         has not been recorded yet.
@@ -71,9 +73,8 @@ class Predictor:
         con.execute(
             """
             CREATE OR REPLACE TEMP TABLE known_deliveries AS
-            SELECT d.* FROM deliveries d JOIN matches m USING (match_id)
-            WHERE m.gender = 'male' AND m.match_type IN ('T20', 'IT20')
-              AND NOT (d.match_id = ? AND (d.innings_no > ? OR (d.innings_no = ? AND d.seq >= ?)))
+            SELECT * FROM deliveries
+            WHERE match_id = ? AND NOT (innings_no > ? OR (innings_no = ? AND seq >= ?))
             """,
             [match_id, innings_no, innings_no, seq],
         )
@@ -91,7 +92,7 @@ class Predictor:
         )
         con.execute(
             "CREATE OR REPLACE TEMP TABLE known_wickets AS SELECT * FROM wickets "
-            "WHERE NOT (match_id = ? AND (innings_no > ? OR (innings_no = ? AND seq >= ?)))",
+            "WHERE match_id = ? AND NOT (innings_no > ? OR (innings_no = ? AND seq >= ?))",
             [match_id, innings_no, innings_no, seq],
         )
         ft.build_features(
@@ -104,6 +105,27 @@ class Predictor:
         if len(row["X"]) != 1:
             raise LookupError("delivery is not in the men's T20 population")
         return row
+
+    def predict_match(self, con: duckdb.DuckDBPyConnection, match_id: str) -> dict:
+        """Predictions for every recorded delivery of one match, in one pass.
+
+        Each row still sees only what preceded it, so it equals ``predict_delivery``.
+        """
+        for name in ("deliveries", "wickets"):
+            con.execute(
+                f"CREATE OR REPLACE TEMP TABLE known_{name} AS "
+                f"SELECT * FROM {name} WHERE match_id = ?",
+                [match_id],
+            )
+        ft.build_features(
+            con, prior_balls=self.bundle["history_prior_balls"],
+            deliveries="known_deliveries", wickets="known_wickets",
+        )
+        rows = ft.fetch(con)
+        if not len(rows["X"]):
+            raise LookupError("match is not in the men's T20 population")
+        return {"innings_no": rows["innings_no"], "seq": rows["seq"],
+                **self.predict_matrix(rows["X"])}
 
     def predict_delivery(
         self,

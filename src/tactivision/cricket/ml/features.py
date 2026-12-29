@@ -6,12 +6,18 @@ Every feature for a delivery uses only:
 - matches that started on an earlier date (never the same day).
 
 The delivery's own runs, extras and wickets appear only in the ``y_*`` label columns.
+
+History comes from the precomputed tables in :mod:`tactivision.cricket.history`, so only
+the matches present in the source relations need their in-match state computed. Training
+and prediction run this same SQL.
 """
 
 from __future__ import annotations
 
 import duckdb
 import numpy as np
+
+from tactivision.cricket.history import balls_ctes, check_history
 
 FEATURE_VERSION = "1"
 
@@ -29,21 +35,15 @@ FEATURES = [
     "venue_hist_rpb", "recent_rpb", "recent_wkt_rate",
 ]
 
-_NOT_TEAM_WICKET = "('retired hurt', 'retired not out', 'retired out', 'timed out')"
-_BOWLER_KINDS = "('bowled', 'caught', 'lbw', 'stumped', 'caught and bowled', 'hit wicket')"
 # Used only before there is any earlier match to estimate a rate from.
 _DEFAULT_RPB, _DEFAULT_WKT = 1.25, 0.05
 
 
 def _sql(deliveries: str, wickets: str, prior: float) -> str:
     before = "ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING"
-    earlier = "ORDER BY start_date ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING"
     return f"""
     CREATE OR REPLACE TEMP TABLE delivery_features AS
-    WITH pop AS (
-        SELECT * FROM matches
-        WHERE gender = 'male' AND match_type IN ('T20', 'IT20') AND balls_per_over = 6
-    ),
+    WITH {balls_ctes(deliveries, wickets)},
     eligible AS (
         SELECT m.match_id,
                m.method IS NULL
@@ -53,34 +53,10 @@ def _sql(deliveries: str, wickets: str, prior: float) -> str:
         FROM pop m LEFT JOIN innings i ON i.match_id = m.match_id AND NOT i.super_over
         GROUP BY m.match_id, m.method, m.result, m.scheduled_overs
     ),
-    dismissals AS (
-        SELECT w.match_id, w.innings_no, w.seq,
-               max((w.kind NOT IN {_NOT_TEAM_WICKET})::INT) AS team_wicket,
-               max((w.kind NOT IN ('retired hurt', 'retired not out'))::INT) AS state_wicket,
-               max((w.kind NOT IN {_NOT_TEAM_WICKET} AND w.player_out_id = d.batter_id)::INT)
-                   AS striker_out,
-               max((w.kind IN {_BOWLER_KINDS})::INT) AS bowler_wicket
-        FROM {wickets} w JOIN {deliveries} d USING (match_id, innings_no, seq)
-        GROUP BY ALL
-    ),
     first_innings AS (
         SELECT d.match_id, sum(d.runs_total) + any_value(i.penalty_runs_pre) AS total
         FROM {deliveries} d JOIN innings i USING (match_id, innings_no)
         WHERE d.innings_no = 1 GROUP BY d.match_id
-    ),
-    balls AS (
-        SELECT d.*, m.start_date, m.venue, m.team_type, i.penalty_runs_pre, i.target_runs,
-               (d.wides = 0 AND d.noballs = 0)::INT AS legal,
-               (d.runs_batter IN (4, 6) AND NOT d.non_boundary)::INT AS boundary,
-               coalesce(w.team_wicket, 0) AS team_wicket,
-               coalesce(w.state_wicket, 0) AS state_wicket,
-               coalesce(w.striker_out, 0) AS striker_out,
-               coalesce(w.bowler_wicket, 0) AS bowler_wicket
-        FROM {deliveries} d
-        JOIN pop m USING (match_id)
-        JOIN innings i USING (match_id, innings_no)
-        LEFT JOIN dismissals w USING (match_id, innings_no, seq)
-        WHERE NOT i.super_over AND d.innings_no <= 2
     ),
     state AS (
         SELECT *,
@@ -119,64 +95,59 @@ def _sql(deliveries: str, wickets: str, prior: float) -> str:
         FROM state
         WINDOW stand AS (PARTITION BY match_id, innings_no, wickets_down ORDER BY seq {before})
     ),
-    league_day AS (
-        SELECT start_date, count(*) AS n, sum(runs_total) AS runs, sum(team_wicket) AS wkts
-        FROM balls GROUP BY start_date
-    ),
     league AS (
-        SELECT start_date,
-               coalesce(sum(runs) OVER year / sum(n) OVER year, {_DEFAULT_RPB}) AS recent_rpb,
-               coalesce(sum(wkts) OVER year / sum(n) OVER year, {_DEFAULT_WKT}) AS recent_wkt_rate
-        FROM league_day
-        WINDOW year AS (ORDER BY start_date
-                        RANGE BETWEEN INTERVAL 365 DAY PRECEDING AND INTERVAL 1 DAY PRECEDING)
-    ),
-    batter_day AS (
-        SELECT batter_id, start_date, sum((wides = 0)::INT) AS n, sum(runs_batter) AS runs,
-               sum(striker_out) AS outs, sum(boundary) AS boundaries
-        FROM balls GROUP BY ALL
+        SELECT q.start_date,
+               coalesce(sum(h.runs) / sum(h.n), {_DEFAULT_RPB}) AS recent_rpb,
+               coalesce(sum(h.wkts) / sum(h.n), {_DEFAULT_WKT}) AS recent_wkt_rate
+        FROM (SELECT DISTINCT start_date FROM balls) q
+        LEFT JOIN history_league h ON h.day >= q.start_date - 365 AND h.day < q.start_date
+        GROUP BY q.start_date
     ),
     batter_hist AS (
-        SELECT batter_id, start_date,
-               coalesce(sum(n) OVER w, 0) AS n, coalesce(sum(runs) OVER w, 0) AS runs,
-               coalesce(sum(outs) OVER w, 0) AS outs,
-               coalesce(sum(boundaries) OVER w, 0) AS boundaries
-        FROM batter_day WINDOW w AS (PARTITION BY batter_id {earlier})
-    ),
-    bowler_day AS (
-        SELECT bowler_id, start_date, sum(legal) AS n,
-               sum(runs_batter + wides + noballs) AS runs, sum(bowler_wicket) AS wkts
-        FROM balls GROUP BY ALL
+        SELECT q.batter_id, q.start_date, h.n, h.runs, h.outs, h.boundaries
+        FROM (SELECT DISTINCT batter_id, start_date FROM balls) q
+        ASOF LEFT JOIN (
+            SELECT * FROM history_batter WHERE batter_id IN (SELECT batter_id FROM balls)
+        ) h ON q.batter_id = h.batter_id AND q.start_date > h.day
     ),
     bowler_hist AS (
-        SELECT bowler_id, start_date,
-               coalesce(sum(n) OVER w, 0) AS n, coalesce(sum(runs) OVER w, 0) AS runs,
-               coalesce(sum(wkts) OVER w, 0) AS wkts
-        FROM bowler_day WINDOW w AS (PARTITION BY bowler_id {earlier})
-    ),
-    venue_day AS (
-        SELECT venue, start_date, count(*) AS n, sum(runs_total) AS runs
-        FROM balls GROUP BY ALL
+        SELECT q.bowler_id, q.start_date, h.n, h.runs, h.wkts
+        FROM (SELECT DISTINCT bowler_id, start_date FROM balls) q
+        ASOF LEFT JOIN (
+            SELECT * FROM history_bowler WHERE bowler_id IN (SELECT bowler_id FROM balls)
+        ) h ON q.bowler_id = h.bowler_id AND q.start_date > h.day
     ),
     venue_hist AS (
-        SELECT venue, start_date,
-               coalesce(sum(n) OVER w, 0) AS n, coalesce(sum(runs) OVER w, 0) AS runs
-        FROM venue_day WINDOW w AS (PARTITION BY venue {earlier})
+        SELECT q.venue_key, q.start_date, h.n, h.runs
+        FROM (SELECT DISTINCT coalesce(venue, '') AS venue_key, start_date FROM balls) q
+        ASOF LEFT JOIN (
+            SELECT * FROM history_venue
+            WHERE venue_key IN (SELECT coalesce(venue, '') FROM balls)
+        ) h ON q.venue_key = h.venue_key AND q.start_date > h.day
+    ),
+    -- One MATERIALIZED step per lookup. All lookups share start_date, so a free join
+    -- order can join the history tables to each other first (tens of millions of rows).
+    with_batter AS MATERIALIZED (
+        SELECT p.*, coalesce(h.n, 0) AS bat_n, coalesce(h.runs, 0) AS bat_hist_runs,
+               coalesce(h.outs, 0) AS bat_hist_outs,
+               coalesce(h.boundaries, 0) AS bat_hist_boundaries
+        FROM partnered p JOIN batter_hist h USING (batter_id, start_date)
+    ),
+    with_bowler AS MATERIALIZED (
+        SELECT p.*, coalesce(h.n, 0) AS bowl_n, coalesce(h.runs, 0) AS bowl_hist_runs,
+               coalesce(h.wkts, 0) AS bowl_hist_wkts, coalesce(p.venue, '') AS venue_key
+        FROM with_batter p JOIN bowler_hist h USING (bowler_id, start_date)
+    ),
+    with_venue AS MATERIALIZED (
+        SELECT p.*, h.n AS venue_n, h.runs AS venue_runs
+        FROM with_bowler p JOIN venue_hist h USING (venue_key, start_date)
     ),
     joined AS (
         SELECT p.*, l.recent_rpb, l.recent_wkt_rate,
-               bh.n AS bat_n, bh.runs AS bat_hist_runs, bh.outs AS bat_hist_outs,
-               bh.boundaries AS bat_hist_boundaries,
-               wh.n AS bowl_n, wh.runs AS bowl_hist_runs, wh.wkts AS bowl_hist_wkts,
-               vh.n AS venue_n, vh.runs AS venue_runs,
                CASE WHEN p.innings_no = 2
                     THEN coalesce(p.target_runs, f.total + 1) END AS target
-        FROM partnered p
+        FROM with_venue p
         JOIN league l USING (start_date)
-        JOIN batter_hist bh USING (batter_id, start_date)
-        JOIN bowler_hist wh USING (bowler_id, start_date)
-        LEFT JOIN venue_hist vh
-               ON vh.venue IS NOT DISTINCT FROM p.venue AND vh.start_date = p.start_date
         LEFT JOIN first_innings f USING (match_id)
     )
     SELECT
@@ -222,6 +193,7 @@ def build_features(
     wickets: str = "wickets",
 ) -> None:
     """Create the temp table ``delivery_features`` from the named source relations."""
+    check_history(con)
     con.execute(_sql(deliveries, wickets, float(prior_balls)))
 
 

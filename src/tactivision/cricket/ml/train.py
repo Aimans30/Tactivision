@@ -22,7 +22,7 @@ import lightgbm as lgb
 import matplotlib
 import numpy as np
 
-from tactivision.cricket import ATTRIBUTION, SCHEMA_VERSION
+from tactivision.cricket import ATTRIBUTION, SCHEMA_VERSION, history
 from tactivision.cricket.ml import evaluate as ev
 from tactivision.cricket.ml import features as ft
 
@@ -252,7 +252,9 @@ def run(
     masks = ev.chronological_split(data["start_date"], config["split"])
     balance = class_balance(data, masks)
 
-    feature_code = Path(ft.__file__).read_text(encoding="utf-8")
+    feature_code = "".join(
+        Path(module.__file__).read_text(encoding="utf-8") for module in (ft, history)
+    )
     versions = {
         "dataset": {
             "source_sha256": source[0],
