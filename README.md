@@ -10,8 +10,14 @@ TactiVision turns broadcast football video into structured, model-derived analyt
 
 The project is being converted from football to cricket. A **statistics baseline** over 
 [Cricsheet](https://cricsheet.org) data (ODC-By, credit required) is available at `/cricket/`;
-see [docs/CRICKET.md](docs/CRICKET.md). An offline men's T20 delivery model is described there too. Cricket video analysis and the AI analyst are
-not built yet. The last football-only version is tagged `football-v0.2`.
+see [docs/CRICKET.md](docs/CRICKET.md). An offline men's T20 delivery model is described there too.
+
+**Cricket video analysis** (`/video/`) follows a batter you click, draws body landmarks and marks
+movement; see [docs/VIDEO.md](docs/VIDEO.md) for how to run it and what it gets wrong. The AI
+analyst is not built yet.
+
+The football upload endpoint has been removed; the football dashboard still shows runs made with
+`scripts/run_pipeline.py`. The last football-only version is tagged `football-v0.2`.
 
 ## What it does
 
@@ -53,18 +59,6 @@ python scripts/run_app.py
 ```
 
 Open http://127.0.0.1:8000
-
-### Local browser upload (portfolio demo)
-
-The dashboard can upload a short football video and process it **locally** via
-`POST /api/runs`, which calls the same pipeline as
-`python scripts/run_pipeline.py --video … --run-id …`.
-
-- Processing is **synchronous** (the browser request waits until the run finishes).
-- Default limit is **30 seconds**; “full” is capped (5 minutes) for safety.
-- Long videos are slow; this is not cloud/job-queue infrastructure.
-- Analytics remain model-derived / heuristic.
-- Uploads land under `data/raw/uploads/` (Git-ignored); each run is isolated under `data/processed/<run_id>/`.
 
 ## Recompute analytics only
 

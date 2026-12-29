@@ -17,6 +17,7 @@ from tactivision.analytics.io import load_csv, load_json, load_jsonl
 from tactivision.analytics.qa import answer_question, load_context, llm_api_key
 from tactivision.cricket.api import router as cricket_router
 from tactivision.pipeline.paths import validate_run_id
+from tactivision.video_analysis.api import router as video_router
 
 ROOT = Path(__file__).resolve().parents[3]
 PROCESSED = ROOT / "data" / "processed"
@@ -30,6 +31,7 @@ app = FastAPI(
 )
 # No CORS middleware: the bundled UI is served from the same origin.
 app.include_router(cricket_router)
+app.include_router(video_router)
 
 
 class AskBody(BaseModel):

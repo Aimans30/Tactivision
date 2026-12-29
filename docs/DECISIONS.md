@@ -6,7 +6,10 @@
 | ByteTrack over BoT-SORT | BoT-SORT did not improve the development clip; SNMOT baseline reported for ByteTrack. |
 | Keep HSV appearance remapping experimental | On SNMOT-101, post-ByteTrack torso-histogram ID remapping raised IDF1/HOTA and cut IDSW, but Frag unchanged and kit-color confusion risk remains. Do not replace demo ByteTrack until multi-sequence evidence and a safer descriptor exist. |
 | One CLI for arbitrary videos | `scripts/run_pipeline.py --video … --run-id …` writes isolated `data/processed/<run-id>/`; API discovers any run with `match_bundle.json`. Demo `1_720p` remains a separate run. |
-| Local browser upload via same pipeline | `POST /api/runs` stores under `data/raw/uploads/` and calls `run_match_pipeline` synchronously; portfolio/demo only — no queue/cloud. Default 30s cap; “full” capped at 5 minutes. |
+| Removed `POST /api/runs` (cricket migration) | It processed video inside the request. Football runs are made with the CLI; `football-v0.2` keeps the old upload. |
+| SQLite job table and a separate worker for video | One machine, one user: no Redis or extra service. |
+| Own ONNX wrapper, not rtmlib | rtmlib installs a second OpenCV package. |
+| Write video with ffmpeg, not OpenCV | OpenCV's VP8 writer was about 12x slower with files 8x larger. |
 | Do not keep raising `track_buffer` | Sweep 30/60/120: Frag unchanged; IDSW worse at 60. Root issue is misses + re-association, not short buffer alone. |
 | Separate ball detector (SoccerNet-v3D) | Generic person models are unreliable on the ball; dedicated weights give high coverage. |
 | Greedy single-hypothesis ball tracker | Transparent, no invented tracks across long gaps; gaps stay unobserved. |

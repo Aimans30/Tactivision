@@ -45,3 +45,4 @@ docs/REPOSITORY_CLEANUP_PLAN.md
 Thumbs.db
 .vscode/
 .idea/
+data/video/
