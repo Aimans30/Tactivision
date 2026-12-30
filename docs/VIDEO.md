@@ -32,7 +32,9 @@ python scripts/run_app.py          # http://127.0.0.1:8000/video/
 python scripts/video_worker.py     # in a second terminal
 ```
 
-CPU only. There is no authentication: keep the server on `127.0.0.1`.
+Python 3.11 to 3.13. CPU only. Developed and run on Windows 11; Linux and macOS are untested.
+There is no authentication: keep the server on `127.0.0.1` (see [Security](#security)).
+Read [LICENSING.md](LICENSING.md) before sharing the project or anything built from it.
 
 | Setting | Default | |
 |---|---|---|
@@ -100,11 +102,64 @@ A 23.6s, 1920x1080, 25 fps match clip on a laptop CPU (Intel i5-13450HX), batter
 - Keypoint accuracy, identity accuracy and timeline correctness are all unmeasured, and no
   nets footage was available.
 
-**Speed varies a lot and the cause is not identified.** With the same detector on the same
-machine, runs have taken 15ms, 117ms and about 550ms per frame for detection; the whole clip
-took 18s at best and over two minutes in other runs. In a slow spell, limiting ONNX Runtime to
-4 threads gave 179ms against 545ms with the default and 878ms with 16, which points to
-competition for CPU cores. The thread count has not been changed.
+## Performance
+
+Same clip and machine, total processing time, three runs each:
+
+| Condition | Before the fixes | Threads do not spin | Plus throttling opt-out (current) |
+|---|---|---|---|
+| Windows throttling the process | 377, 394, 402s | 148, 149, 147s | **28.3, 28.3, 28.2s** |
+| Pinned to efficiency cores, 4 busy processes | 603, 585, 586s | 270, 250, 249s | not measured |
+
+Unthrottled, the clip took 18 to 19s both before the fixes and with non-spinning threads. All
+runs of a comparison gave byte-identical poses and timelines.
+
+Median seconds per stage:
+
+| Stage | Throttled, before | Throttled, current | Unthrottled |
+|---|---|---|---|
+| Decoding (both passes) | 30.0 | 4.6 | 4.5 |
+| Detection, preparing the image | 3.0 | 0.4 | 0.4 |
+| Detection, inference (589 frames) | 321.6 | 9.5 | 10.7 |
+| Pose (106 frames) | 21.8 | 0.7 | 0.7 |
+| Following the player | 0.3 | 0.02 | 0.02 |
+| Encoding | 8.4 | 12.2 | 1.2 |
+| **Total** (with model loading and the rest) | **394** | **28** | **18** |
+
+Why it was slow:
+
+- **Trigger:** Windows power throttling confined the worker, a background process, to the four
+  efficiency cores (100% of sampled frames). The same CPU loop ran about 6.5 times slower until
+  the process opted out. When throttling starts and stops is up to Windows.
+- **Amplifier:** ONNX Runtime starts a thread per physical core (10 here) and by default idle
+  threads busy-wait. On 4 cores the waiting threads took time from the working ones. Limiting
+  the thread count helped less than turning spinning off.
+
+The worker now opts out of execution-speed throttling on Windows, which costs battery and heat
+while it runs, and inference threads no longer spin. Encoding stays slow in the throttled
+state, probably because ffmpeg is a separate process that the opt-out does not cover; that has
+not been verified. Upload over localhost (83 MB) took 0.3s and the annotated video is 9 MB.
+These are figures from one machine and one clip.
+
+## Security
+
+In place: a size limit enforced while receiving, a file signature check and trial decode, job
+ids and artifact names matched against fixed patterns, a download list that excludes the
+uploaded file, same-origin checks on upload and retry, and a claim token so that a replaced
+worker cannot update a job.
+
+Known gaps. This is a local single-user tool and is **not ready to be exposed to a network**:
+
+- No authentication. Anyone who can reach the port can list and download every job.
+- The `Host` header is not checked, so a web page using DNS rebinding could reach the API from
+  your browser.
+- Uploaded files are decoded by OpenCV's FFmpeg with no sandbox, and the first decode happens
+  inside the web server.
+- No time limit on processing. A decoder that hangs would keep its job running.
+- The 4K limit is checked on the first frame only.
+- No overall storage limit, and results are kept until deleted. The queue limit is checked
+  before an upload is received, so simultaneous uploads or retries can exceed it.
+- Dependencies are not pinned and were not scanned for known vulnerabilities.
 
 ## Models and licences
 
@@ -125,7 +180,8 @@ a second OpenCV package. On 97 people in 12 frames it gave identical boxes, keyp
 0.8 pixels and scores within 0.0003.
 
 Video is written with `imageio-ffmpeg`, whose bundled ffmpeg binary is a **GPL** build. It is
-run as a separate program and not redistributed with this repository.
+run as a separate program and not redistributed with this repository. What that requires if you
+do distribute it, and the other licences, are in [LICENSING.md](LICENSING.md).
 
 ## Test footage
 

@@ -108,6 +108,7 @@ Details: [docs/EVALUATION.md](docs/EVALUATION.md).
 | [docs/EVALUATION.md](docs/EVALUATION.md) | Tracking / calibration / ball evaluation |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Technical decisions |
 | [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | Known failure modes |
+| [docs/LICENSING.md](docs/LICENSING.md) | Third-party licences; the project as a whole is **not** MIT-only |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | Render + Docker deployment |
 
 ## Deploy (Render + Docker)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import sys
 from pathlib import Path
 
 import cv2
@@ -12,7 +13,15 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tactivision.video_analysis import api as video_api
-from tactivision.video_analysis import config, pipeline, timeline, tracking, validate, worker
+from tactivision.video_analysis import (
+    config,
+    models,
+    pipeline,
+    timeline,
+    tracking,
+    validate,
+    worker,
+)
 from tactivision.video_analysis.jobs import JobStore
 
 app = importlib.import_module("tactivision.api.app").app
@@ -219,6 +228,40 @@ def test_the_status_route_reports_the_worker(client, store):
     assert client.get("/api/video/status").json()["worker_running"] is False
     store.worker_seen("w")
     assert client.get("/api/video/status").json()["worker_running"] is True
+
+
+# ---------- model sessions ----------
+
+@pytest.mark.parametrize("kind", ["detector", "pose"])
+def test_inference_threads_do_not_busy_wait(tmp_path, monkeypatch, kind):
+    """Spinning threads made inference many times slower when cores were scarce."""
+    onnxruntime = pytest.importorskip("onnxruntime")
+    (tmp_path / models.WEIGHTS[kind]["file"]).write_bytes(b"weights")
+    monkeypatch.setenv("TACTIVISION_VIDEO_MODELS", str(tmp_path))
+    monkeypatch.setattr(models, "sha256", lambda path: models.WEIGHTS[kind]["sha256"])
+    seen = {}
+
+    def session(path, options=None, providers=None):
+        seen.update(options=options, providers=providers)
+
+    monkeypatch.setattr(onnxruntime, "InferenceSession", session)
+    models._session(kind)
+    assert seen["options"].get_session_config_entry("session.intra_op.allow_spinning") == "0"
+    assert seen["providers"] == ["CPUExecutionProvider"]
+
+
+def test_the_worker_turns_off_power_throttling_before_loading_models(store, monkeypatch):
+    calls = []
+    monkeypatch.setattr(worker.sys, "platform", "win32")
+    monkeypatch.setattr(worker, "keep_full_speed", lambda: calls.append("speed") or True)
+    monkeypatch.setattr(worker, "default_analyzer", lambda: calls.append("models"))
+    worker.serve(store, once=True)
+    assert calls == ["speed", "models"]
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows power throttling")
+def test_windows_accepts_the_throttling_opt_out():
+    assert worker.keep_full_speed() is True
 
 
 # ---------- tracking ----------

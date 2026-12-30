@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import socket
+import sys
 import threading
 import time
 from collections.abc import Callable
@@ -82,7 +83,37 @@ def run_one(store: JobStore, analyzer: Analyzer) -> bool:
     return True
 
 
+def keep_full_speed() -> bool:
+    """On Windows, opt this process out of execution-speed power throttling.
+
+    Windows may confine a background process such as this worker to the efficiency cores,
+    which made processing many times slower: see docs/VIDEO.md. ``False`` if not applied.
+    """
+    if sys.platform != "win32":
+        return False
+    import ctypes
+    from ctypes import wintypes
+
+    class Throttling(ctypes.Structure):
+        _fields_ = [("version", wintypes.ULONG), ("control_mask", wintypes.ULONG),
+                    ("state_mask", wintypes.ULONG)]
+
+    kernel = ctypes.WinDLL("kernel32")
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    kernel.SetProcessInformation.argtypes = [
+        wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD
+    ]
+    # Control execution speed (1) and leave its throttling off (0).
+    state = Throttling(1, 1, 0)
+    return bool(kernel.SetProcessInformation(
+        kernel.GetCurrentProcess(), 4,  # ProcessPowerThrottling
+        ctypes.byref(state), ctypes.sizeof(state),
+    ))
+
+
 def serve(store: JobStore, *, once: bool = False, poll_seconds: float = 1.0) -> None:
+    if sys.platform == "win32" and not keep_full_speed():
+        log.warning("could not turn off power throttling; processing may be slow")
     analyzer = default_analyzer()
     worker_id = f"{socket.gethostname()}:{os.getpid()}"
     stop = threading.Event()

@@ -65,7 +65,13 @@ def _session(kind: str):
         raise RuntimeError("Model weights are missing. Run scripts/video_setup.py.")
     if sha256(path) != WEIGHTS[kind]["sha256"]:
         raise RuntimeError(f"{path.name} does not match its expected checksum.")
-    return onnxruntime.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+    options = onnxruntime.SessionOptions()
+    # By default idle threads busy-wait for each other. When fewer cores are free than there
+    # are threads, that made inference many times slower: see docs/VIDEO.md.
+    options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+    return onnxruntime.InferenceSession(
+        str(path), options, providers=["CPUExecutionProvider"]
+    )
 
 
 def _run(session, image: np.ndarray) -> list[np.ndarray]:
