@@ -5,7 +5,7 @@ This repo ships a **dashboard-first** container for Render.
 - Serves the FastAPI API + static web UI
 - Seeds a small demo run (`short_sparse`) so the UI is not empty
 - **Does not** bake YOLO weights or torch into the image (too large / no GPU on free tier)
-- Browser upload / full CV pipeline defaults to **off** in the cloud (`TACTIVISION_UPLOADS_ENABLED=0`)
+- Cricket video upload is **off** in the cloud (`TACTIVISION_UPLOADS_ENABLED=0`)
 
 Full detection/tracking stays a **local** workflow (`pip install -e ".[dev,web,detection]"` + model weights under `models/`).
 
@@ -34,6 +34,13 @@ Free-tier notes:
 
 Render sets `PORT` automatically; the entrypoint binds `0.0.0.0:$PORT`.
 
+## Allowed host names
+
+Requests are refused with 400 unless the `Host` header is expected (see
+[VIDEO.md](VIDEO.md#host-header-check)). Render's `onrender.com` name is accepted
+automatically. **If you add a custom domain, list it in `TACTIVISION_ALLOWED_HOSTS`**: Render
+sends it as the `Host` of its health checks, which would otherwise fail.
+
 ## Local Docker smoke test
 
 ```bash
@@ -43,23 +50,17 @@ docker run --rm -p 8000:8000 tactivision
 
 Open http://127.0.0.1:8000 — you should see the seeded `short_sparse` run.
 
-## Optional: Gemini Ask polish
+## Optional: Gemini
 
-1. Create a free key at https://aistudio.google.com/apikey
-2. Locally: set `GEMINI_API_KEY` in `.env`
-3. On Render: Environment → add `GEMINI_API_KEY` (secret) → redeploy
-4. Optional: `TACTIVISION_LLM_MODEL=gemini-2.0-flash` (default)
+Set `GEMINI_API_KEY` and `TACTIVISION_ANALYST_TOKEN` (24+ characters) as secrets: on Render,
+under Environment, then redeploy. With only the key, nothing is sent to Gemini. The football
+Ask panel always answers from structured analytics; Gemini wording is added only for API calls
+that send the token, so the panel itself no longer shows it. See [ANALYST.md](ANALYST.md).
 
-Ask still answers from structured analytics; Gemini only rewrites wording.
+## Video uploads
 
-## Enabling uploads on a private/paid instance (optional)
-
-Only if you know what you are doing:
-
-1. Install detection extras and copy weights into the image (or a mounted volume).
-2. Set `TACTIVISION_UPLOADS_ENABLED=1`.
-3. Prefer a persistent disk for `data/processed` and `data/raw`.
-4. Expect slow CPU-only runs; this is still portfolio/demo infrastructure, not production CV SaaS.
+Leave them off on any public host: there is no authentication, and the image contains neither
+the worker's dependencies nor model weights. Run video analysis locally, see [VIDEO.md](VIDEO.md).
 
 ## Files
 

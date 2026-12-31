@@ -1,0 +1,2616 @@
+{
+ "retrieved": "2026-12-29",
+ "licence": "CC BY-SA 4.0",
+ "matches": [
+  {
+   "source": "https://en.wikipedia.org/wiki/2019_Cricket_World_Cup_final",
+   "date": "2019-07-14",
+   "teams": [
+    "England",
+    "New Zealand"
+   ],
+   "innings": [
+    {
+     "batting": [
+      {
+       "name": "Martin Guptill",
+       "runs": 19,
+       "balls": 18,
+       "fours": 2,
+       "sixes": 1
+      },
+      {
+       "name": "Henry Nicholls",
+       "runs": 55,
+       "balls": 77,
+       "fours": 4,
+       "sixes": 0
+      },
+      {
+       "name": "Kane Williamson",
+       "runs": 30,
+       "balls": 53,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Ross Taylor",
+       "runs": 15,
+       "balls": 31,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Tom Latham",
+       "runs": 47,
+       "balls": 56,
+       "fours": 2,
+       "sixes": 1
+      },
+      {
+       "name": "James Neesham",
+       "runs": 19,
+       "balls": 25,
+       "fours": 3,
+       "sixes": 0
+      },
+      {
+       "name": "Colin de Grandhomme",
+       "runs": 16,
+       "balls": 28,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Mitchell Santner",
+       "runs": 5,
+       "balls": 9,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Matt Henry",
+       "runs": 4,
+       "balls": 2,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Trent Boult",
+       "runs": 1,
+       "balls": 2,
+       "fours": 0,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Chris Woakes",
+       "overs": "9",
+       "maidens": 0,
+       "runs": 37,
+       "wickets": 3
+      },
+      {
+       "name": "Jofra Archer",
+       "overs": "10",
+       "maidens": 0,
+       "runs": 42,
+       "wickets": 1
+      },
+      {
+       "name": "Liam Plunkett",
+       "overs": "10",
+       "maidens": 0,
+       "runs": 42,
+       "wickets": 3
+      },
+      {
+       "name": "Mark Wood",
+       "overs": "10",
+       "maidens": 1,
+       "runs": 49,
+       "wickets": 1
+      },
+      {
+       "name": "Adil Rashid",
+       "overs": "8",
+       "maidens": 0,
+       "runs": 39,
+       "wickets": 0
+      },
+      {
+       "name": "Ben Stokes",
+       "overs": "3",
+       "maidens": 0,
+       "runs": 20,
+       "wickets": 0
+      }
+     ],
+     "extras": 30,
+     "runs": 241,
+     "wickets": 8,
+     "overs": "50"
+    },
+    {
+     "batting": [
+      {
+       "name": "Jason Roy",
+       "runs": 17,
+       "balls": 20,
+       "fours": 3,
+       "sixes": 0
+      },
+      {
+       "name": "Jonny Bairstow",
+       "runs": 36,
+       "balls": 55,
+       "fours": 7,
+       "sixes": 0
+      },
+      {
+       "name": "Joe Root",
+       "runs": 7,
+       "balls": 30,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Eoin Morgan",
+       "runs": 9,
+       "balls": 22,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Ben Stokes",
+       "runs": 84,
+       "balls": 98,
+       "fours": 5,
+       "sixes": 2
+      },
+      {
+       "name": "Jos Buttler",
+       "runs": 59,
+       "balls": 60,
+       "fours": 6,
+       "sixes": 0
+      },
+      {
+       "name": "Chris Woakes",
+       "runs": 2,
+       "balls": 4,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Liam Plunkett",
+       "runs": 10,
+       "balls": 10,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Jofra Archer",
+       "runs": 0,
+       "balls": 1,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Adil Rashid",
+       "runs": 0,
+       "balls": 0,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Mark Wood",
+       "runs": 0,
+       "balls": 0,
+       "fours": 0,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Trent Boult",
+       "overs": "10",
+       "maidens": 0,
+       "runs": 67,
+       "wickets": 0
+      },
+      {
+       "name": "Matt Henry",
+       "overs": "10",
+       "maidens": 2,
+       "runs": 40,
+       "wickets": 1
+      },
+      {
+       "name": "Colin de Grandhomme",
+       "overs": "10",
+       "maidens": 2,
+       "runs": 25,
+       "wickets": 1
+      },
+      {
+       "name": "Lockie Ferguson",
+       "overs": "10",
+       "maidens": 0,
+       "runs": 50,
+       "wickets": 3
+      },
+      {
+       "name": "James Neesham",
+       "overs": "7",
+       "maidens": 0,
+       "runs": 43,
+       "wickets": 3
+      },
+      {
+       "name": "Mitchell Santner",
+       "overs": "3",
+       "maidens": 0,
+       "runs": 11,
+       "wickets": 0
+      }
+     ],
+     "extras": 17,
+     "runs": 241,
+     "wickets": 10,
+     "overs": "50"
+    }
+   ]
+  },
+  {
+   "source": "https://en.wikipedia.org/wiki/2023_Cricket_World_Cup_final",
+   "date": "2023-11-19",
+   "teams": [
+    "India",
+    "Australia"
+   ],
+   "innings": [
+    {
+     "batting": [
+      {
+       "name": "Rohit Sharma",
+       "runs": 47,
+       "balls": 31,
+       "fours": 4,
+       "sixes": 3
+      },
+      {
+       "name": "Shubman Gill",
+       "runs": 4,
+       "balls": 7,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Virat Kohli",
+       "runs": 54,
+       "balls": 63,
+       "fours": 4,
+       "sixes": 0
+      },
+      {
+       "name": "Shreyas Iyer",
+       "runs": 4,
+       "balls": 3,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "KL Rahul",
+       "runs": 66,
+       "balls": 107,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Ravindra Jadeja",
+       "runs": 9,
+       "balls": 22,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Suryakumar Yadav",
+       "runs": 18,
+       "balls": 28,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Mohammed Shami",
+       "runs": 6,
+       "balls": 10,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Jasprit Bumrah",
+       "runs": 1,
+       "balls": 3,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Kuldeep Yadav",
+       "runs": 10,
+       "balls": 18,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Mohammed Siraj",
+       "runs": 9,
+       "balls": 8,
+       "fours": 1,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Mitchell Starc",
+       "overs": "10",
+       "maidens": 0,
+       "runs": 55,
+       "wickets": 3
+      },
+      {
+       "name": "Josh Hazlewood",
+       "overs": "10",
+       "maidens": 0,
+       "runs": 60,
+       "wickets": 2
+      },
+      {
+       "name": "Glenn Maxwell",
+       "overs": "6",
+       "maidens": 0,
+       "runs": 35,
+       "wickets": 1
+      },
+      {
+       "name": "Pat Cummins",
+       "overs": "10",
+       "maidens": 0,
+       "runs": 34,
+       "wickets": 2
+      },
+      {
+       "name": "Adam Zampa",
+       "overs": "10",
+       "maidens": 0,
+       "runs": 44,
+       "wickets": 1
+      },
+      {
+       "name": "Mitchell Marsh",
+       "overs": "2",
+       "maidens": 0,
+       "runs": 5,
+       "wickets": 0
+      },
+      {
+       "name": "Travis Head",
+       "overs": "2",
+       "maidens": 0,
+       "runs": 4,
+       "wickets": 0
+      }
+     ],
+     "extras": 12,
+     "runs": 240,
+     "wickets": 10,
+     "overs": "50"
+    },
+    {
+     "batting": [
+      {
+       "name": "David Warner",
+       "runs": 7,
+       "balls": 3,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Travis Head",
+       "runs": 137,
+       "balls": 120,
+       "fours": 15,
+       "sixes": 4
+      },
+      {
+       "name": "Mitchell Marsh",
+       "runs": 15,
+       "balls": 15,
+       "fours": 1,
+       "sixes": 1
+      },
+      {
+       "name": "Steve Smith",
+       "runs": 4,
+       "balls": 9,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Marnus Labuschagne",
+       "runs": 58,
+       "balls": 110,
+       "fours": 4,
+       "sixes": 0
+      },
+      {
+       "name": "Glenn Maxwell",
+       "runs": 2,
+       "balls": 1,
+       "fours": 0,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Jasprit Bumrah",
+       "overs": "9",
+       "maidens": 2,
+       "runs": 43,
+       "wickets": 2
+      },
+      {
+       "name": "Mohammed Shami",
+       "overs": "7",
+       "maidens": 1,
+       "runs": 47,
+       "wickets": 1
+      },
+      {
+       "name": "Ravindra Jadeja",
+       "overs": "10",
+       "maidens": 0,
+       "runs": 43,
+       "wickets": 0
+      },
+      {
+       "name": "Kuldeep Yadav",
+       "overs": "10",
+       "maidens": 0,
+       "runs": 56,
+       "wickets": 0
+      },
+      {
+       "name": "Mohammed Siraj",
+       "overs": "7",
+       "maidens": 0,
+       "runs": 45,
+       "wickets": 1
+      }
+     ],
+     "extras": 18,
+     "runs": 241,
+     "wickets": 4,
+     "overs": "43"
+    }
+   ]
+  },
+  {
+   "source": "https://en.wikipedia.org/wiki/2022_Women%27s_Cricket_World_Cup_final",
+   "date": "2022-04-03",
+   "teams": [
+    "Australia",
+    "England"
+   ],
+   "innings": [
+    {
+     "batting": [
+      {
+       "name": "Alyssa Healy",
+       "runs": 170,
+       "balls": 138,
+       "fours": 26,
+       "sixes": 0
+      },
+      {
+       "name": "Rachael Haynes",
+       "runs": 68,
+       "balls": 93,
+       "fours": 7,
+       "sixes": 0
+      },
+      {
+       "name": "Beth Mooney",
+       "runs": 62,
+       "balls": 47,
+       "fours": 8,
+       "sixes": 0
+      },
+      {
+       "name": "Ashleigh Gardner",
+       "runs": 1,
+       "balls": 2,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Meg Lanning",
+       "runs": 10,
+       "balls": 5,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Tahlia McGrath",
+       "runs": 8,
+       "balls": 5,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Ellyse Perry",
+       "runs": 17,
+       "balls": 10,
+       "fours": 2,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Katherine Sciver-Brunt",
+       "overs": "10",
+       "maidens": 0,
+       "runs": 69,
+       "wickets": 0
+      },
+      {
+       "name": "Anya Shrubsole",
+       "overs": "10",
+       "maidens": 0,
+       "runs": 46,
+       "wickets": 3
+      },
+      {
+       "name": "Nat Sciver-Brunt",
+       "overs": "8",
+       "maidens": 0,
+       "runs": 65,
+       "wickets": 0
+      },
+      {
+       "name": "Charlie Dean",
+       "overs": "4",
+       "maidens": 0,
+       "runs": 34,
+       "wickets": 0
+      },
+      {
+       "name": "Sophie Ecclestone",
+       "overs": "10",
+       "maidens": 0,
+       "runs": 71,
+       "wickets": 1
+      },
+      {
+       "name": "Kate Cross",
+       "overs": "8",
+       "maidens": 0,
+       "runs": 65,
+       "wickets": 0
+      }
+     ],
+     "extras": 20,
+     "runs": 356,
+     "wickets": 5,
+     "overs": "50"
+    },
+    {
+     "batting": [
+      {
+       "name": "Tammy Beaumont",
+       "runs": 27,
+       "balls": 26,
+       "fours": 5,
+       "sixes": 0
+      },
+      {
+       "name": "Danni Wyatt-Hodge",
+       "runs": 4,
+       "balls": 5,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Heather Knight",
+       "runs": 26,
+       "balls": 25,
+       "fours": 4,
+       "sixes": 0
+      },
+      {
+       "name": "Nat Sciver-Brunt",
+       "runs": 148,
+       "balls": 121,
+       "fours": 15,
+       "sixes": 1
+      },
+      {
+       "name": "Amy Jones",
+       "runs": 20,
+       "balls": 18,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Sophia Dunkley",
+       "runs": 22,
+       "balls": 22,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Katherine Sciver-Brunt",
+       "runs": 1,
+       "balls": 4,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Sophie Ecclestone",
+       "runs": 3,
+       "balls": 10,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Kate Cross",
+       "runs": 2,
+       "balls": 3,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Charlie Dean",
+       "runs": 21,
+       "balls": 24,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Anya Shrubsole",
+       "runs": 1,
+       "balls": 4,
+       "fours": 0,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Megan Schutt",
+       "overs": "8",
+       "maidens": 0,
+       "runs": 42,
+       "wickets": 2
+      },
+      {
+       "name": "Darcie Brown",
+       "overs": "7",
+       "maidens": 0,
+       "runs": 57,
+       "wickets": 0
+      },
+      {
+       "name": "Alana King",
+       "overs": "10",
+       "maidens": 0,
+       "runs": 64,
+       "wickets": 3
+      },
+      {
+       "name": "Tahlia McGrath",
+       "overs": "8",
+       "maidens": 0,
+       "runs": 46,
+       "wickets": 1
+      },
+      {
+       "name": "Jess Jonassen",
+       "overs": "8.4",
+       "maidens": 0,
+       "runs": 57,
+       "wickets": 3
+      },
+      {
+       "name": "Ashleigh Gardner",
+       "overs": "2",
+       "maidens": 0,
+       "runs": 15,
+       "wickets": 1
+      }
+     ],
+     "extras": 10,
+     "runs": 285,
+     "wickets": 10,
+     "overs": "43.4"
+    }
+   ]
+  },
+  {
+   "source": "https://en.wikipedia.org/wiki/2022_Men%27s_T20_World_Cup_final",
+   "date": "2022-11-13",
+   "teams": [
+    "Pakistan",
+    "England"
+   ],
+   "innings": [
+    {
+     "batting": [
+      {
+       "name": "Mohammad Rizwan",
+       "runs": 15,
+       "balls": 14,
+       "fours": 0,
+       "sixes": 1
+      },
+      {
+       "name": "Babar Azam",
+       "runs": 32,
+       "balls": 28,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Mohammad Haris",
+       "runs": 8,
+       "balls": 12,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Shan Masood",
+       "runs": 38,
+       "balls": 28,
+       "fours": 2,
+       "sixes": 1
+      },
+      {
+       "name": "Iftikhar Ahmed",
+       "runs": 0,
+       "balls": 6,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Shadab Khan",
+       "runs": 20,
+       "balls": 14,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Mohammad Nawaz",
+       "runs": 5,
+       "balls": 7,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Mohammad Wasim Jr.",
+       "runs": 4,
+       "balls": 8,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Shaheen Afridi",
+       "runs": 5,
+       "balls": 3,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Haris Rauf",
+       "runs": 1,
+       "balls": 1,
+       "fours": 0,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Ben Stokes",
+       "overs": "4",
+       "maidens": 0,
+       "runs": 32,
+       "wickets": 1
+      },
+      {
+       "name": "Chris Woakes",
+       "overs": "3",
+       "maidens": 0,
+       "runs": 26,
+       "wickets": 0
+      },
+      {
+       "name": "Sam Curran",
+       "overs": "4",
+       "maidens": 0,
+       "runs": 12,
+       "wickets": 3
+      },
+      {
+       "name": "Adil Rashid",
+       "overs": "4",
+       "maidens": 1,
+       "runs": 22,
+       "wickets": 2
+      },
+      {
+       "name": "Chris Jordan",
+       "overs": "4",
+       "maidens": 0,
+       "runs": 27,
+       "wickets": 2
+      },
+      {
+       "name": "Liam Livingstone",
+       "overs": "1",
+       "maidens": 0,
+       "runs": 16,
+       "wickets": 0
+      }
+     ],
+     "extras": 9,
+     "runs": 137,
+     "wickets": 8,
+     "overs": "20"
+    },
+    {
+     "batting": [
+      {
+       "name": "Jos Buttler",
+       "runs": 26,
+       "balls": 17,
+       "fours": 3,
+       "sixes": 1
+      },
+      {
+       "name": "Alex Hales",
+       "runs": 1,
+       "balls": 2,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Phil Salt",
+       "runs": 10,
+       "balls": 9,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Ben Stokes",
+       "runs": 52,
+       "balls": 49,
+       "fours": 5,
+       "sixes": 1
+      },
+      {
+       "name": "Harry Brook",
+       "runs": 20,
+       "balls": 23,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Moeen Ali",
+       "runs": 19,
+       "balls": 13,
+       "fours": 3,
+       "sixes": 0
+      },
+      {
+       "name": "Liam Livingstone",
+       "runs": 1,
+       "balls": 1,
+       "fours": 0,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Shaheen Afridi",
+       "overs": "2.1",
+       "maidens": 0,
+       "runs": 13,
+       "wickets": 1
+      },
+      {
+       "name": "Naseem Shah",
+       "overs": "4",
+       "maidens": 0,
+       "runs": 30,
+       "wickets": 0
+      },
+      {
+       "name": "Haris Rauf",
+       "overs": "2",
+       "maidens": 0,
+       "runs": 23,
+       "wickets": 2
+      },
+      {
+       "name": "Shadab Khan",
+       "overs": "4",
+       "maidens": 0,
+       "runs": 20,
+       "wickets": 1
+      },
+      {
+       "name": "Mohammad Wasim",
+       "overs": "4",
+       "maidens": 0,
+       "runs": 38,
+       "wickets": 1
+      },
+      {
+       "name": "Iftikhar Ahmed",
+       "overs": "0.5",
+       "maidens": 0,
+       "runs": 13,
+       "wickets": 0
+      }
+     ],
+     "extras": 9,
+     "runs": 138,
+     "wickets": 5,
+     "overs": "19"
+    }
+   ]
+  },
+  {
+   "source": "https://en.wikipedia.org/wiki/2024_Men%27s_T20_World_Cup_final",
+   "date": "2024-06-29",
+   "teams": [
+    "India",
+    "South Africa"
+   ],
+   "innings": [
+    {
+     "batting": [
+      {
+       "name": "Rohit Sharma",
+       "runs": 9,
+       "balls": 5,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Virat Kohli",
+       "runs": 76,
+       "balls": 59,
+       "fours": 6,
+       "sixes": 2
+      },
+      {
+       "name": "Rishabh Pant",
+       "runs": 0,
+       "balls": 2,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Suryakumar Yadav",
+       "runs": 3,
+       "balls": 4,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Axar Patel",
+       "runs": 47,
+       "balls": 31,
+       "fours": 1,
+       "sixes": 4
+      },
+      {
+       "name": "Shivam Dube",
+       "runs": 27,
+       "balls": 16,
+       "fours": 3,
+       "sixes": 1
+      },
+      {
+       "name": "Hardik Pandya",
+       "runs": 5,
+       "balls": 2,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Ravindra Jadeja",
+       "runs": 2,
+       "balls": 2,
+       "fours": 0,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Marco Jansen",
+       "overs": "4",
+       "maidens": 0,
+       "runs": 49,
+       "wickets": 1
+      },
+      {
+       "name": "Keshav Maharaj",
+       "overs": "3",
+       "maidens": 0,
+       "runs": 23,
+       "wickets": 2
+      },
+      {
+       "name": "Kagiso Rabada",
+       "overs": "4",
+       "maidens": 0,
+       "runs": 36,
+       "wickets": 1
+      },
+      {
+       "name": "Aiden Markram",
+       "overs": "2",
+       "maidens": 0,
+       "runs": 16,
+       "wickets": 0
+      },
+      {
+       "name": "Anrich Nortje",
+       "overs": "4",
+       "maidens": 0,
+       "runs": 26,
+       "wickets": 2
+      },
+      {
+       "name": "Tabraiz Shamsi",
+       "overs": "3",
+       "maidens": 0,
+       "runs": 26,
+       "wickets": 0
+      }
+     ],
+     "extras": 7,
+     "runs": 176,
+     "wickets": 7,
+     "overs": "20"
+    },
+    {
+     "batting": [
+      {
+       "name": "Reeza Hendricks",
+       "runs": 4,
+       "balls": 5,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Quinton de Kock",
+       "runs": 39,
+       "balls": 31,
+       "fours": 4,
+       "sixes": 1
+      },
+      {
+       "name": "Aiden Markram",
+       "runs": 4,
+       "balls": 5,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Tristan Stubbs",
+       "runs": 31,
+       "balls": 21,
+       "fours": 3,
+       "sixes": 1
+      },
+      {
+       "name": "Heinrich Klaasen",
+       "runs": 52,
+       "balls": 27,
+       "fours": 2,
+       "sixes": 5
+      },
+      {
+       "name": "David Miller",
+       "runs": 21,
+       "balls": 17,
+       "fours": 1,
+       "sixes": 1
+      },
+      {
+       "name": "Marco Jansen",
+       "runs": 2,
+       "balls": 4,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Keshav Maharaj",
+       "runs": 2,
+       "balls": 7,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Kagiso Rabada",
+       "runs": 4,
+       "balls": 3,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Anrich Nortje",
+       "runs": 1,
+       "balls": 1,
+       "fours": 0,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Arshdeep Singh",
+       "overs": "4",
+       "maidens": 0,
+       "runs": 20,
+       "wickets": 2
+      },
+      {
+       "name": "Jasprit Bumrah",
+       "overs": "4",
+       "maidens": 0,
+       "runs": 18,
+       "wickets": 2
+      },
+      {
+       "name": "Axar Patel",
+       "overs": "4",
+       "maidens": 0,
+       "runs": 49,
+       "wickets": 1
+      },
+      {
+       "name": "Kuldeep Yadav",
+       "overs": "4",
+       "maidens": 0,
+       "runs": 45,
+       "wickets": 0
+      },
+      {
+       "name": "Hardik Pandya",
+       "overs": "3",
+       "maidens": 0,
+       "runs": 20,
+       "wickets": 3
+      },
+      {
+       "name": "Ravindra Jadeja",
+       "overs": "1",
+       "maidens": 0,
+       "runs": 12,
+       "wickets": 0
+      }
+     ],
+     "extras": 9,
+     "runs": 169,
+     "wickets": 8,
+     "overs": "20"
+    }
+   ]
+  },
+  {
+   "source": "https://en.wikipedia.org/wiki/2021_World_Test_Championship_final",
+   "date": "2021-06-18",
+   "teams": [
+    "India",
+    "New Zealand"
+   ],
+   "innings": [
+    {
+     "batting": [
+      {
+       "name": "Rohit Sharma",
+       "runs": 34,
+       "balls": 68,
+       "fours": 6,
+       "sixes": 0
+      },
+      {
+       "name": "Shubman Gill",
+       "runs": 28,
+       "balls": 64,
+       "fours": 3,
+       "sixes": 0
+      },
+      {
+       "name": "Cheteshwar Pujara",
+       "runs": 8,
+       "balls": 54,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Virat Kohli",
+       "runs": 44,
+       "balls": 132,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Ajinkya Rahane",
+       "runs": 49,
+       "balls": 117,
+       "fours": 5,
+       "sixes": 0
+      },
+      {
+       "name": "Rishabh Pant",
+       "runs": 4,
+       "balls": 22,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Ravindra Jadeja",
+       "runs": 15,
+       "balls": 53,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Ravichandran Ashwin",
+       "runs": 22,
+       "balls": 27,
+       "fours": 3,
+       "sixes": 0
+      },
+      {
+       "name": "Ishant Sharma",
+       "runs": 4,
+       "balls": 16,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Jasprit Bumrah",
+       "runs": 0,
+       "balls": 1,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Mohammed Shami",
+       "runs": 4,
+       "balls": 1,
+       "fours": 1,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Tim Southee",
+       "overs": "22",
+       "maidens": 6,
+       "runs": 64,
+       "wickets": 1
+      },
+      {
+       "name": "Trent Boult",
+       "overs": "21.1",
+       "maidens": 4,
+       "runs": 47,
+       "wickets": 2
+      },
+      {
+       "name": "Kyle Jamieson",
+       "overs": "22",
+       "maidens": 12,
+       "runs": 31,
+       "wickets": 5
+      },
+      {
+       "name": "Colin de Grandhomme",
+       "overs": "12",
+       "maidens": 6,
+       "runs": 32,
+       "wickets": 0
+      },
+      {
+       "name": "Neil Wagner",
+       "overs": "15",
+       "maidens": 5,
+       "runs": 40,
+       "wickets": 2
+      }
+     ],
+     "extras": 5,
+     "runs": 217,
+     "wickets": 10,
+     "overs": "92.1"
+    },
+    {
+     "batting": [
+      {
+       "name": "Tom Latham",
+       "runs": 30,
+       "balls": 104,
+       "fours": 3,
+       "sixes": 0
+      },
+      {
+       "name": "Devon Conway",
+       "runs": 54,
+       "balls": 153,
+       "fours": 6,
+       "sixes": 0
+      },
+      {
+       "name": "Kane Williamson",
+       "runs": 49,
+       "balls": 177,
+       "fours": 6,
+       "sixes": 0
+      },
+      {
+       "name": "Ross Taylor",
+       "runs": 11,
+       "balls": 37,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Henry Nicholls",
+       "runs": 7,
+       "balls": 23,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "BJ Watling",
+       "runs": 1,
+       "balls": 3,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Colin de Grandhomme",
+       "runs": 13,
+       "balls": 30,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Kyle Jamieson",
+       "runs": 21,
+       "balls": 16,
+       "fours": 0,
+       "sixes": 1
+      },
+      {
+       "name": "Tim Southee",
+       "runs": 30,
+       "balls": 46,
+       "fours": 1,
+       "sixes": 2
+      },
+      {
+       "name": "Neil Wagner",
+       "runs": 0,
+       "balls": 5,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Trent Boult",
+       "runs": 7,
+       "balls": 8,
+       "fours": 1,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Ishant Sharma",
+       "overs": "25",
+       "maidens": 9,
+       "runs": 48,
+       "wickets": 3
+      },
+      {
+       "name": "Jasprit Bumrah",
+       "overs": "26",
+       "maidens": 9,
+       "runs": 57,
+       "wickets": 0
+      },
+      {
+       "name": "Mohammed Shami",
+       "overs": "26",
+       "maidens": 8,
+       "runs": 76,
+       "wickets": 4
+      },
+      {
+       "name": "Ravichandran Ashwin",
+       "overs": "15",
+       "maidens": 5,
+       "runs": 28,
+       "wickets": 2
+      },
+      {
+       "name": "Ravindra Jadeja",
+       "overs": "7.2",
+       "maidens": 2,
+       "runs": 20,
+       "wickets": 1
+      }
+     ],
+     "extras": 26,
+     "runs": 249,
+     "wickets": 10,
+     "overs": "99.2"
+    },
+    {
+     "batting": [
+      {
+       "name": "Rohit Sharma",
+       "runs": 30,
+       "balls": 81,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Shubman Gill",
+       "runs": 8,
+       "balls": 33,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Cheteshwar Pujara",
+       "runs": 15,
+       "balls": 80,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Virat Kohli",
+       "runs": 13,
+       "balls": 29,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Ajinkya Rahane",
+       "runs": 15,
+       "balls": 40,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Rishabh Pant",
+       "runs": 41,
+       "balls": 88,
+       "fours": 4,
+       "sixes": 0
+      },
+      {
+       "name": "Ravindra Jadeja",
+       "runs": 16,
+       "balls": 49,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Ravichandran Ashwin",
+       "runs": 7,
+       "balls": 19,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Mohammed Shami",
+       "runs": 13,
+       "balls": 10,
+       "fours": 3,
+       "sixes": 0
+      },
+      {
+       "name": "Ishant Sharma",
+       "runs": 1,
+       "balls": 6,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Jasprit Bumrah",
+       "runs": 0,
+       "balls": 4,
+       "fours": 0,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Tim Southee",
+       "overs": "19",
+       "maidens": 4,
+       "runs": 48,
+       "wickets": 4
+      },
+      {
+       "name": "Trent Boult",
+       "overs": "15",
+       "maidens": 2,
+       "runs": 39,
+       "wickets": 3
+      },
+      {
+       "name": "Kyle Jamieson",
+       "overs": "24",
+       "maidens": 10,
+       "runs": 30,
+       "wickets": 2
+      },
+      {
+       "name": "Neil Wagner",
+       "overs": "15",
+       "maidens": 2,
+       "runs": 44,
+       "wickets": 1
+      }
+     ],
+     "extras": 11,
+     "runs": 170,
+     "wickets": 10,
+     "overs": "73"
+    },
+    {
+     "batting": [
+      {
+       "name": "Tom Latham",
+       "runs": 9,
+       "balls": 41,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Devon Conway",
+       "runs": 19,
+       "balls": 47,
+       "fours": 4,
+       "sixes": 0
+      },
+      {
+       "name": "Kane Williamson",
+       "runs": 52,
+       "balls": 89,
+       "fours": 8,
+       "sixes": 0
+      },
+      {
+       "name": "Ross Taylor",
+       "runs": 47,
+       "balls": 100,
+       "fours": 6,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Ishant Sharma",
+       "overs": "6.2",
+       "maidens": 2,
+       "runs": 21,
+       "wickets": 0
+      },
+      {
+       "name": "Mohammed Shami",
+       "overs": "10.5",
+       "maidens": 3,
+       "runs": 31,
+       "wickets": 0
+      },
+      {
+       "name": "Jasprit Bumrah",
+       "overs": "10.4",
+       "maidens": 2,
+       "runs": 35,
+       "wickets": 0
+      },
+      {
+       "name": "Ravichandran Ashwin",
+       "overs": "10",
+       "maidens": 5,
+       "runs": 17,
+       "wickets": 2
+      },
+      {
+       "name": "Ravindra Jadeja",
+       "overs": "8",
+       "maidens": 1,
+       "runs": 25,
+       "wickets": 0
+      }
+     ],
+     "extras": 13,
+     "runs": 140,
+     "wickets": 2,
+     "overs": "45.5"
+    }
+   ]
+  },
+  {
+   "source": "https://en.wikipedia.org/wiki/2023_World_Test_Championship_final",
+   "date": "2023-06-07",
+   "teams": [
+    "Australia",
+    "India"
+   ],
+   "innings": [
+    {
+     "batting": [
+      {
+       "name": "David Warner",
+       "runs": 43,
+       "balls": 60,
+       "fours": 8,
+       "sixes": 0
+      },
+      {
+       "name": "Usman Khawaja",
+       "runs": 0,
+       "balls": 10,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Marnus Labuschagne",
+       "runs": 26,
+       "balls": 62,
+       "fours": 3,
+       "sixes": 0
+      },
+      {
+       "name": "Steve Smith",
+       "runs": 121,
+       "balls": 268,
+       "fours": 19,
+       "sixes": 0
+      },
+      {
+       "name": "Travis Head",
+       "runs": 163,
+       "balls": 174,
+       "fours": 25,
+       "sixes": 1
+      },
+      {
+       "name": "Cameron Green",
+       "runs": 6,
+       "balls": 7,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Mitchell Starc",
+       "runs": 5,
+       "balls": 20,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Pat Cummins",
+       "runs": 9,
+       "balls": 34,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Nathan Lyon",
+       "runs": 9,
+       "balls": 25,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Scott Boland",
+       "runs": 1,
+       "balls": 7,
+       "fours": 0,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Mohammed Shami",
+       "overs": "29",
+       "maidens": 4,
+       "runs": 122,
+       "wickets": 2
+      },
+      {
+       "name": "Mohammed Siraj",
+       "overs": "28.3",
+       "maidens": 4,
+       "runs": 108,
+       "wickets": 4
+      },
+      {
+       "name": "Umesh Yadav",
+       "overs": "23",
+       "maidens": 5,
+       "runs": 77,
+       "wickets": 0
+      },
+      {
+       "name": "Shardul Thakur",
+       "overs": "23",
+       "maidens": 4,
+       "runs": 83,
+       "wickets": 2
+      },
+      {
+       "name": "Ravindra Jadeja",
+       "overs": "18",
+       "maidens": 2,
+       "runs": 56,
+       "wickets": 1
+      }
+     ],
+     "extras": 38,
+     "runs": 469,
+     "wickets": 10,
+     "overs": "121.3"
+    },
+    {
+     "batting": [
+      {
+       "name": "Rohit Sharma",
+       "runs": 15,
+       "balls": 26,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Shubman Gill",
+       "runs": 13,
+       "balls": 15,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Cheteshwar Pujara",
+       "runs": 14,
+       "balls": 25,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Virat Kohli",
+       "runs": 14,
+       "balls": 31,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Ajinkya Rahane",
+       "runs": 89,
+       "balls": 129,
+       "fours": 11,
+       "sixes": 1
+      },
+      {
+       "name": "Ravindra Jadeja",
+       "runs": 48,
+       "balls": 51,
+       "fours": 7,
+       "sixes": 1
+      },
+      {
+       "name": "K. S. Bharat",
+       "runs": 5,
+       "balls": 15,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Shardul Thakur",
+       "runs": 51,
+       "balls": 109,
+       "fours": 6,
+       "sixes": 0
+      },
+      {
+       "name": "Umesh Yadav",
+       "runs": 5,
+       "balls": 11,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Mohammed Shami",
+       "runs": 13,
+       "balls": 11,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Mohammed Siraj",
+       "runs": 0,
+       "balls": 3,
+       "fours": 0,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Mitchell Starc",
+       "overs": "13.4",
+       "maidens": 0,
+       "runs": 71,
+       "wickets": 2
+      },
+      {
+       "name": "Pat Cummins",
+       "overs": "20",
+       "maidens": 2,
+       "runs": 83,
+       "wickets": 3
+      },
+      {
+       "name": "Scott Boland",
+       "overs": "20",
+       "maidens": 6,
+       "runs": 59,
+       "wickets": 2
+      },
+      {
+       "name": "Cameron Green",
+       "overs": "12",
+       "maidens": 1,
+       "runs": 44,
+       "wickets": 2
+      },
+      {
+       "name": "Nathan Lyon",
+       "overs": "4",
+       "maidens": 0,
+       "runs": 19,
+       "wickets": 1
+      }
+     ],
+     "extras": 29,
+     "runs": 296,
+     "wickets": 10,
+     "overs": "69.4"
+    },
+    {
+     "batting": [
+      {
+       "name": "Usman Khawaja",
+       "runs": 13,
+       "balls": 39,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "David Warner",
+       "runs": 1,
+       "balls": 8,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Marnus Labuschagne",
+       "runs": 41,
+       "balls": 126,
+       "fours": 4,
+       "sixes": 0
+      },
+      {
+       "name": "Steve Smith",
+       "runs": 34,
+       "balls": 47,
+       "fours": 3,
+       "sixes": 0
+      },
+      {
+       "name": "Travis Head",
+       "runs": 18,
+       "balls": 27,
+       "fours": 0,
+       "sixes": 2
+      },
+      {
+       "name": "Cameron Green",
+       "runs": 25,
+       "balls": 95,
+       "fours": 4,
+       "sixes": 0
+      },
+      {
+       "name": "Mitchell Starc",
+       "runs": 41,
+       "balls": 57,
+       "fours": 7,
+       "sixes": 0
+      },
+      {
+       "name": "Pat Cummins",
+       "runs": 5,
+       "balls": 5,
+       "fours": 1,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Mohammed Shami",
+       "overs": "16.3",
+       "maidens": 6,
+       "runs": 39,
+       "wickets": 2
+      },
+      {
+       "name": "Mohammed Siraj",
+       "overs": "20",
+       "maidens": 2,
+       "runs": 80,
+       "wickets": 1
+      },
+      {
+       "name": "Shardul Thakur",
+       "overs": "8",
+       "maidens": 1,
+       "runs": 21,
+       "wickets": 0
+      },
+      {
+       "name": "Umesh Yadav",
+       "overs": "17",
+       "maidens": 1,
+       "runs": 54,
+       "wickets": 2
+      },
+      {
+       "name": "Ravindra Jadeja",
+       "overs": "23",
+       "maidens": 4,
+       "runs": 58,
+       "wickets": 3
+      }
+     ],
+     "extras": 26,
+     "runs": 270,
+     "wickets": 8,
+     "overs": "84.3"
+    },
+    {
+     "batting": [
+      {
+       "name": "Rohit Sharma",
+       "runs": 43,
+       "balls": 60,
+       "fours": 7,
+       "sixes": 1
+      },
+      {
+       "name": "Shubman Gill",
+       "runs": 18,
+       "balls": 19,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Cheteshwar Pujara",
+       "runs": 27,
+       "balls": 47,
+       "fours": 5,
+       "sixes": 0
+      },
+      {
+       "name": "Virat Kohli",
+       "runs": 49,
+       "balls": 78,
+       "fours": 7,
+       "sixes": 0
+      },
+      {
+       "name": "Ajinkya Rahane",
+       "runs": 46,
+       "balls": 108,
+       "fours": 7,
+       "sixes": 0
+      },
+      {
+       "name": "Ravindra Jadeja",
+       "runs": 0,
+       "balls": 2,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "K. S. Bharat",
+       "runs": 23,
+       "balls": 41,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Shardul Thakur",
+       "runs": 0,
+       "balls": 5,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Umesh Yadav",
+       "runs": 1,
+       "balls": 12,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Mohammed Shami",
+       "runs": 13,
+       "balls": 8,
+       "fours": 3,
+       "sixes": 0
+      },
+      {
+       "name": "Mohammed Siraj",
+       "runs": 1,
+       "balls": 6,
+       "fours": 0,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Pat Cummins",
+       "overs": "13",
+       "maidens": 1,
+       "runs": 55,
+       "wickets": 1
+      },
+      {
+       "name": "Scott Boland",
+       "overs": "16",
+       "maidens": 2,
+       "runs": 46,
+       "wickets": 3
+      },
+      {
+       "name": "Mitchell Starc",
+       "overs": "14",
+       "maidens": 1,
+       "runs": 77,
+       "wickets": 2
+      },
+      {
+       "name": "Cameron Green",
+       "overs": "5",
+       "maidens": 0,
+       "runs": 13,
+       "wickets": 0
+      },
+      {
+       "name": "Nathan Lyon",
+       "overs": "15.3",
+       "maidens": 2,
+       "runs": 41,
+       "wickets": 4
+      }
+     ],
+     "extras": 13,
+     "runs": 234,
+     "wickets": 10,
+     "overs": "63.3"
+    }
+   ]
+  },
+  {
+   "source": "https://en.wikipedia.org/wiki/2025_World_Test_Championship_final",
+   "date": "2025-06-11",
+   "teams": [
+    "Australia",
+    "South Africa"
+   ],
+   "innings": [
+    {
+     "batting": [
+      {
+       "name": "Usman Khawaja",
+       "runs": 0,
+       "balls": 20,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Marnus Labuschagne",
+       "runs": 17,
+       "balls": 56,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Cameron Green",
+       "runs": 4,
+       "balls": 3,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Steve Smith",
+       "runs": 66,
+       "balls": 112,
+       "fours": 10,
+       "sixes": 0
+      },
+      {
+       "name": "Travis Head",
+       "runs": 11,
+       "balls": 13,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Beau Webster",
+       "runs": 72,
+       "balls": 92,
+       "fours": 11,
+       "sixes": 0
+      },
+      {
+       "name": "Alex Carey",
+       "runs": 23,
+       "balls": 31,
+       "fours": 4,
+       "sixes": 0
+      },
+      {
+       "name": "Pat Cummins",
+       "runs": 1,
+       "balls": 6,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Mitchell Starc",
+       "runs": 1,
+       "balls": 12,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Nathan Lyon",
+       "runs": 0,
+       "balls": 4,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Josh Hazlewood",
+       "runs": 0,
+       "balls": 1,
+       "fours": 0,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Kagiso Rabada",
+       "overs": "15.4",
+       "maidens": 5,
+       "runs": 51,
+       "wickets": 5
+      },
+      {
+       "name": "Marco Jansen",
+       "overs": "15",
+       "maidens": 5,
+       "runs": 49,
+       "wickets": 3
+      },
+      {
+       "name": "Lungi Ngidi",
+       "overs": "8",
+       "maidens": 0,
+       "runs": 45,
+       "wickets": 0
+      },
+      {
+       "name": "Wiaan Mulder",
+       "overs": "11",
+       "maidens": 3,
+       "runs": 36,
+       "wickets": 0
+      },
+      {
+       "name": "Keshav Maharaj",
+       "overs": "6",
+       "maidens": 0,
+       "runs": 19,
+       "wickets": 1
+      },
+      {
+       "name": "Aiden Markram",
+       "overs": "2",
+       "maidens": 0,
+       "runs": 5,
+       "wickets": 1
+      }
+     ],
+     "extras": 17,
+     "runs": 212,
+     "wickets": 10,
+     "overs": "56.4"
+    },
+    {
+     "batting": [
+      {
+       "name": "Aiden Markram",
+       "runs": 0,
+       "balls": 6,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Ryan Rickelton",
+       "runs": 16,
+       "balls": 23,
+       "fours": 3,
+       "sixes": 0
+      },
+      {
+       "name": "Wiaan Mulder",
+       "runs": 6,
+       "balls": 44,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Temba Bavuma",
+       "runs": 36,
+       "balls": 84,
+       "fours": 4,
+       "sixes": 1
+      },
+      {
+       "name": "Tristan Stubbs",
+       "runs": 2,
+       "balls": 13,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "David Bedingham",
+       "runs": 45,
+       "balls": 111,
+       "fours": 6,
+       "sixes": 0
+      },
+      {
+       "name": "Kyle Verreynne",
+       "runs": 13,
+       "balls": 39,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Marco Jansen",
+       "runs": 0,
+       "balls": 3,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Keshav Maharaj",
+       "runs": 7,
+       "balls": 15,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Kagiso Rabada",
+       "runs": 1,
+       "balls": 6,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Lungi Ngidi",
+       "runs": 0,
+       "balls": 1,
+       "fours": 0,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Mitchell Starc",
+       "overs": "13",
+       "maidens": 3,
+       "runs": 41,
+       "wickets": 2
+      },
+      {
+       "name": "Josh Hazlewood",
+       "overs": "15",
+       "maidens": 5,
+       "runs": 27,
+       "wickets": 1
+      },
+      {
+       "name": "Pat Cummins",
+       "overs": "18.1",
+       "maidens": 6,
+       "runs": 28,
+       "wickets": 6
+      },
+      {
+       "name": "Nathan Lyon",
+       "overs": "8",
+       "maidens": 3,
+       "runs": 12,
+       "wickets": 0
+      },
+      {
+       "name": "Beau Webster",
+       "overs": "3",
+       "maidens": 0,
+       "runs": 20,
+       "wickets": 0
+      }
+     ],
+     "extras": 12,
+     "runs": 138,
+     "wickets": 10,
+     "overs": "57.1"
+    },
+    {
+     "batting": [
+      {
+       "name": "Marnus Labuschagne",
+       "runs": 22,
+       "balls": 64,
+       "fours": 2,
+       "sixes": 0
+      },
+      {
+       "name": "Usman Khawaja",
+       "runs": 6,
+       "balls": 23,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Cameron Green",
+       "runs": 0,
+       "balls": 2,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Steve Smith",
+       "runs": 13,
+       "balls": 25,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Travis Head",
+       "runs": 9,
+       "balls": 18,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Beau Webster",
+       "runs": 9,
+       "balls": 11,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Alex Carey",
+       "runs": 43,
+       "balls": 50,
+       "fours": 5,
+       "sixes": 0
+      },
+      {
+       "name": "Pat Cummins",
+       "runs": 6,
+       "balls": 5,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Mitchell Starc",
+       "runs": 58,
+       "balls": 136,
+       "fours": 5,
+       "sixes": 0
+      },
+      {
+       "name": "Nathan Lyon",
+       "runs": 2,
+       "balls": 13,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "Josh Hazlewood",
+       "runs": 17,
+       "balls": 53,
+       "fours": 2,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Kagiso Rabada",
+       "overs": "18",
+       "maidens": 1,
+       "runs": 59,
+       "wickets": 4
+      },
+      {
+       "name": "Marco Jansen",
+       "overs": "18",
+       "maidens": 3,
+       "runs": 58,
+       "wickets": 1
+      },
+      {
+       "name": "Wiaan Mulder",
+       "overs": "8",
+       "maidens": 1,
+       "runs": 18,
+       "wickets": 1
+      },
+      {
+       "name": "Lungi Ngidi",
+       "overs": "13",
+       "maidens": 1,
+       "runs": 38,
+       "wickets": 3
+      },
+      {
+       "name": "Keshav Maharaj",
+       "overs": "6",
+       "maidens": 1,
+       "runs": 17,
+       "wickets": 0
+      },
+      {
+       "name": "Aiden Markram",
+       "overs": "2",
+       "maidens": 1,
+       "runs": 5,
+       "wickets": 1
+      }
+     ],
+     "extras": 22,
+     "runs": 207,
+     "wickets": 10,
+     "overs": "65"
+    },
+    {
+     "batting": [
+      {
+       "name": "Aiden Markram",
+       "runs": 136,
+       "balls": 207,
+       "fours": 14,
+       "sixes": 0
+      },
+      {
+       "name": "Ryan Rickelton",
+       "runs": 6,
+       "balls": 8,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Wiaan Mulder",
+       "runs": 27,
+       "balls": 50,
+       "fours": 5,
+       "sixes": 0
+      },
+      {
+       "name": "Temba Bavuma",
+       "runs": 66,
+       "balls": 134,
+       "fours": 5,
+       "sixes": 0
+      },
+      {
+       "name": "Tristan Stubbs",
+       "runs": 8,
+       "balls": 43,
+       "fours": 0,
+       "sixes": 0
+      },
+      {
+       "name": "David Bedingham",
+       "runs": 21,
+       "balls": 49,
+       "fours": 1,
+       "sixes": 0
+      },
+      {
+       "name": "Kyle Verreynne",
+       "runs": 4,
+       "balls": 13,
+       "fours": 0,
+       "sixes": 0
+      }
+     ],
+     "bowling": [
+      {
+       "name": "Mitchell Starc",
+       "overs": "14.4",
+       "maidens": 1,
+       "runs": 66,
+       "wickets": 3
+      },
+      {
+       "name": "Josh Hazlewood",
+       "overs": "19",
+       "maidens": 2,
+       "runs": 58,
+       "wickets": 1
+      },
+      {
+       "name": "Pat Cummins",
+       "overs": "17",
+       "maidens": 0,
+       "runs": 59,
+       "wickets": 1
+      },
+      {
+       "name": "Nathan Lyon",
+       "overs": "26",
+       "maidens": 4,
+       "runs": 66,
+       "wickets": 0
+      },
+      {
+       "name": "Beau Webster",
+       "overs": "5",
+       "maidens": 0,
+       "runs": 13,
+       "wickets": 0
+      },
+      {
+       "name": "Travis Head",
+       "overs": "2",
+       "maidens": 0,
+       "runs": 8,
+       "wickets": 0
+      }
+     ],
+     "extras": 14,
+     "runs": 282,
+     "wickets": 5,
+     "overs": "83.4"
+    }
+   ]
+  }
+ ]
+}

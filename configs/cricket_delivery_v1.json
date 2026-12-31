@@ -1,0 +1,27 @@
+{
+  "name": "cricket_delivery_v1",
+  "seed": 20260101,
+  "population": "Men's T20 (T20 and IT20), six-ball overs, uninterrupted 20-over matches",
+  "split": {
+    "comment": "Match start date, exclusive upper bounds. Fixed before any training.",
+    "train_end": "2025-01-01",
+    "tune_end": "2025-07-01",
+    "calibrate_end": "2026-01-01"
+  },
+  "lightgbm": {
+    "learning_rate": 0.03,
+    "num_leaves": 31,
+    "min_data_in_leaf": 1000,
+    "feature_fraction": 0.8,
+    "lambda_l2": 5.0,
+    "max_rounds": 3000,
+    "early_stopping_rounds": 100,
+    "num_threads": 8
+  },
+  "history_prior_balls": 120,
+  "baseline_prior_balls": 200,
+  "recent_baseline_days": 730,
+  "bootstrap_samples": 2000,
+  "shap_sample_rows": 20000,
+  "success_criterion": "For each task, the calibrated model's held-out log loss must be lower than every baseline's, with the 95% match-level bootstrap interval of the difference entirely below zero."
+}

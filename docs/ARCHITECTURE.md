@@ -8,9 +8,8 @@ Canonical CLI (arbitrary video → isolated run directory):
 
 Writes `data/processed/<run-id>/` including `match_bundle.json` for the API.
 
-Local browser upload (portfolio only): `POST /api/runs` stores a file under
-`data/raw/uploads/<run_id>/` and calls the same `run_match_pipeline` orchestrator.
-The HTTP request blocks until processing finishes; long clips are slow.
+The football dashboard has no upload; runs are made with the CLI. Cricket video upload and
+processing are separate, see [VIDEO.md](VIDEO.md).
 
 ```text
 VIDEO

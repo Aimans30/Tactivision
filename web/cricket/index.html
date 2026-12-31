@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cricket statistics</title>
+  <link rel="stylesheet" href="cricket.css" />
+</head>
+<body>
+  <header>
+    <h1>Cricket statistics</h1>
+    <p><a href="../video/">Video analysis</a> · <a href="../analyst/">AI analyst</a></p>
+    <p id="status" role="status">Loading…</p>
+  </header>
+
+  <main>
+    <form id="filters" class="row" aria-label="Filters">
+      <label>Format
+        <select name="match_type">
+          <option value="">All</option>
+          <option>Test</option><option>ODI</option><option>T20</option><option>IT20</option>
+          <option>ODM</option><option>MDM</option><option>Hundred</option>
+        </select>
+      </label>
+      <label>Teams
+        <select name="team_type">
+          <option value="">All</option><option value="international">International</option><option value="club">Club</option>
+        </select>
+      </label>
+      <label>Gender
+        <select name="gender">
+          <option value="">All</option><option value="male">Men</option><option value="female">Women</option>
+        </select>
+      </label>
+      <label>From <input type="date" name="date_from" /></label>
+      <label>To <input type="date" name="date_to" /></label>
+    </form>
+
+    <section aria-labelledby="players-h">
+      <h2 id="players-h">Players</h2>
+      <form id="playerSearch" class="row">
+        <label>Name <input name="q" required minlength="2" placeholder="e.g. V Kohli" /></label>
+        <button type="submit">Search</button>
+      </form>
+      <div id="playerHits"></div>
+      <div id="playerStats"></div>
+    </section>
+
+    <section aria-labelledby="matches-h">
+      <h2 id="matches-h">Matches</h2>
+      <form id="matchSearch" class="row">
+        <label>Team <input name="team" placeholder="e.g. India" /></label>
+        <button type="submit">Search</button>
+      </form>
+      <div id="matchList"></div>
+      <div id="scorecard"></div>
+    </section>
+  </main>
+
+  <footer><p id="attribution"></p></footer>
+  <script src="cricket.js"></script>
+</body>
+</html>

@@ -6,18 +6,14 @@ Never invent statistics. Optional Gemini polish; deterministic replies by defaul
 from __future__ import annotations
 
 import json
-import os
-import re
-import urllib.error
-import urllib.request
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from tactivision.analyst import access, config, gemini, grounding
 from tactivision.analytics.io import load_json, load_jsonl, load_csv
 
-# Free-tier friendly default; override with TACTIVISION_LLM_MODEL.
-DEFAULT_GEMINI_MODEL = "gemini-2.0-flash"
-GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta"
+Generate = Callable[[dict], dict]
 
 
 def load_context(run_dir: Path) -> dict[str, Any]:
@@ -45,20 +41,10 @@ def _maybe_json(path: Path) -> dict | list | None:
     return load_json(path)
 
 
-def llm_api_key() -> str | None:
-    """Return the configured Gemini API key, if any."""
-    for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "TACTIVISION_LLM_API_KEY"):
-        value = os.environ.get(name, "").strip()
-        if value:
-            return value
-    return None
-
-
-def llm_model() -> str:
-    return os.environ.get("TACTIVISION_LLM_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
-
-
-def answer_question(question: str, context: dict[str, Any]) -> dict:
+def answer_question(
+    question: str, context: dict[str, Any], generate: Generate | None = None
+) -> dict:
+    """``generate`` sends one request to Gemini. Without it nothing leaves this process."""
     """Return structured answer with fact vs interpretation separation."""
     q = question.strip().lower()
     facts: list[str] = []
@@ -180,17 +166,13 @@ def answer_question(question: str, context: dict[str, Any]) -> dict:
         "llm_provider": None,
     }
 
-    # Optional Gemini polish — only if key present; still grounded in facts above.
-    api_key = llm_api_key()
-    if api_key and facts:
-        polished = _gemini_polish(question, answer, api_key)
-        if polished:
-            answer["narrative"] = polished
-            answer["source"] = "deterministic_facts_plus_gemini_wording"
-            answer["llm_provider"] = "gemini"
-            answer["llm_model"] = llm_model()
-        else:
-            answer["narrative"] = _fallback_narrative(facts, interpretation)
+    # Optional Gemini polish, only for authorised callers; still grounded in the facts above.
+    polished = _gemini_polish(question, answer, generate) if generate else None
+    if polished:
+        answer["narrative"] = polished
+        answer["source"] = "deterministic_facts_plus_gemini_wording"
+        answer["llm_provider"] = "gemini"
+        answer["llm_model"] = config.model()
     else:
         answer["narrative"] = _fallback_narrative(facts, interpretation)
     return answer
@@ -200,9 +182,8 @@ def _fallback_narrative(facts: list[str], interpretation: list[str]) -> str:
     return " ".join(facts[:3]) + (" " + interpretation[0] if interpretation else "")
 
 
-def _gemini_polish(question: str, answer: dict, api_key: str) -> str | None:
-    """Best-effort Gemini generateContent; fail soft. Does not add new numbers."""
-    model = llm_model()
+def _gemini_polish(question: str, answer: dict, generate: Generate) -> str | None:
+    """Best effort: any failure, or a figure that is not in the facts, keeps the plain answer."""
     system = (
         "You explain TactiVision football analytics. "
         "ONLY use the provided facts. Do not invent statistics, player names, or scores. "
@@ -210,44 +191,16 @@ def _gemini_polish(question: str, answer: dict, api_key: str) -> str | None:
         "Mention uncertainty. Keep the reply concise (3-6 sentences)."
     )
     user = json.dumps({"question": question, "structured": answer}, default=str)
-    url = f"{GEMINI_API_BASE}/models/{model}:generateContent"
     body = {
         "systemInstruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": user}]}],
-        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 512},
+        "generationConfig": {"maxOutputTokens": 512},
     }
     try:
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(body).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "x-goog-api-key": api_key,
-            },
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-        text = _extract_gemini_text(payload)
-        if not text:
-            return None
-        # Soft guard: reject replies that invent large new integers not in facts.
-        fact_blob = " ".join(answer["facts"])
-        for token in re.findall(r"\b\d{2,}\b", text):
-            if token not in fact_blob and token not in question:
-                return None
-        return text
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, KeyError, IndexError, json.JSONDecodeError):
+        _, parts = gemini.parts_of(generate(body))
+    except (gemini.ProviderError, access.LimitReached, config.ConfigError):
         return None
-    except Exception:
+    text = gemini.text_of(parts)
+    if not text or grounding.unsupported(text, answer["facts"], question):
         return None
-
-
-def _extract_gemini_text(payload: dict) -> str | None:
-    candidates = payload.get("candidates") or []
-    if not candidates:
-        return None
-    parts = (((candidates[0] or {}).get("content") or {}).get("parts")) or []
-    chunks = [p.get("text", "") for p in parts if isinstance(p, dict) and p.get("text")]
-    text = "\n".join(chunks).strip()
-    return text or None
+    return text

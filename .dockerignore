@@ -25,6 +25,8 @@ data/interim/
 data/processed/
 data/annotations/
 data/evaluation/
+data/cricket/
+data/private/
 models/
 *.pt
 *.pth
@@ -43,3 +45,5 @@ docs/REPOSITORY_CLEANUP_PLAN.md
 Thumbs.db
 .vscode/
 .idea/
+data/video/
+data/analyst/

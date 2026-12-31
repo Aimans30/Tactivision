@@ -16,8 +16,8 @@ services:
         value: "0"
       - key: TACTIVISION_MAX_UPLOAD_MB
         value: "100"
-      # Optional: Gemini Ask polish (set as a secret in the Render dashboard).
+      # Optional: Gemini (see docs/ANALYST.md). Set both as secrets in the Render dashboard.
       # - key: GEMINI_API_KEY
       #   sync: false
-      # - key: TACTIVISION_LLM_MODEL
-      #   value: gemini-2.0-flash
+      # - key: TACTIVISION_ANALYST_TOKEN
+      #   sync: false

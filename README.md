@@ -6,6 +6,19 @@ TactiVision turns broadcast football video into structured, model-derived analyt
 
 **This is not a commercial product.** Metrics are model-derived or heuristic unless labeled ground truth.
 
+## Cricket migration (in progress)
+
+The project is being converted from football to cricket. A **statistics baseline** over 
+[Cricsheet](https://cricsheet.org) data (ODC-By, credit required) is available at `/cricket/`;
+see [docs/CRICKET.md](docs/CRICKET.md). An offline men's T20 delivery model is described there too.
+
+**Cricket video analysis** (`/video/`) follows the batter you click (required), stops when it can
+no longer tell who is who, draws body landmarks and marks movement; see [docs/VIDEO.md](docs/VIDEO.md) for how to run it and what it gets wrong. The AI
+analyst is not built yet.
+
+The football upload endpoint has been removed; the football dashboard still shows runs made with
+`scripts/run_pipeline.py`. The last football-only version is tagged `football-v0.2`.
+
 ## What it does
 
 ```text
@@ -46,18 +59,6 @@ python scripts/run_app.py
 ```
 
 Open http://127.0.0.1:8000
-
-### Local browser upload (portfolio demo)
-
-The dashboard can upload a short football video and process it **locally** via
-`POST /api/runs`, which calls the same pipeline as
-`python scripts/run_pipeline.py --video … --run-id …`.
-
-- Processing is **synchronous** (the browser request waits until the run finishes).
-- Default limit is **30 seconds**; “full” is capped (5 minutes) for safety.
-- Long videos are slow; this is not cloud/job-queue infrastructure.
-- Analytics remain model-derived / heuristic.
-- Uploads land under `data/raw/uploads/` (Git-ignored); each run is isolated under `data/processed/<run_id>/`.
 
 ## Recompute analytics only
 
@@ -105,8 +106,10 @@ Details: [docs/EVALUATION.md](docs/EVALUATION.md).
 |-----|----------|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System architecture and data flow |
 | [docs/EVALUATION.md](docs/EVALUATION.md) | Tracking / calibration / ball evaluation |
+| [docs/ANALYST.md](docs/ANALYST.md) | AI Cricket Analyst: setup, limits, cost |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Technical decisions |
 | [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | Known failure modes |
+| [docs/LICENSING.md](docs/LICENSING.md) | Third-party licences; the project as a whole is **not** MIT-only |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | Render + Docker deployment |
 
 ## Deploy (Render + Docker)
@@ -137,4 +140,4 @@ python -m pytest
 | Possession, events, tactics, formation signatures | heuristic estimate |
 | SoccerNet SNMOT GT (eval only) | ground truth |
 
-The Ask panel answers from structured JSON only. It does not invent match statistics. Optional `GEMINI_API_KEY` (Google AI Studio free tier) can polish wording; numbers still come from the analytics bundle.
+The Ask panel answers from structured JSON only. It does not invent match statistics. Gemini wording is added only for API calls carrying the analyst token; see [docs/ANALYST.md](docs/ANALYST.md) for that and the cricket analyst at `/analyst/`.
