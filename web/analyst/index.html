@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Cricket Analyst</title>
+  <link rel="stylesheet" href="../cricket/cricket.css" />
+  <link rel="stylesheet" href="analyst.css" />
+</head>
+<body>
+  <header>
+    <h1>AI Cricket Analyst</h1>
+    <p><a href="../cricket/">Cricket statistics</a> · <a href="../video/">Video analysis</a></p>
+    <p id="status" role="status">Loading…</p>
+  </header>
+
+  <main>
+    <p class="notice">Your questions and the data looked up to answer them are sent to Google's
+      Gemini API. The analyst does not recognise shot types or judge technique. Check figures
+      against the sources under each answer.</p>
+
+    <form id="access" class="row">
+      <label>Access token <input type="password" name="token" autocomplete="off" required /></label>
+      <button type="submit">Use token</button>
+      <span id="accessState" role="status"></span>
+    </form>
+
+    <div id="log" aria-live="polite"></div>
+
+    <form id="ask" class="row">
+      <label class="grow">Question
+        <textarea name="question" rows="3" maxlength="1000" required
+          placeholder="e.g. Compare V Kohli and RG Sharma in men's international T20s"></textarea>
+      </label>
+      <button type="submit">Ask</button>
+      <button type="button" id="clear">New conversation</button>
+    </form>
+  </main>
+
+  <script src="analyst.js"></script>
+</body>
+</html>

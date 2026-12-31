@@ -106,6 +106,7 @@ Details: [docs/EVALUATION.md](docs/EVALUATION.md).
 |-----|----------|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System architecture and data flow |
 | [docs/EVALUATION.md](docs/EVALUATION.md) | Tracking / calibration / ball evaluation |
+| [docs/ANALYST.md](docs/ANALYST.md) | AI Cricket Analyst: setup, limits, cost |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Technical decisions |
 | [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | Known failure modes |
 | [docs/LICENSING.md](docs/LICENSING.md) | Third-party licences; the project as a whole is **not** MIT-only |
@@ -139,4 +140,4 @@ python -m pytest
 | Possession, events, tactics, formation signatures | heuristic estimate |
 | SoccerNet SNMOT GT (eval only) | ground truth |
 
-The Ask panel answers from structured JSON only. It does not invent match statistics. Optional `GEMINI_API_KEY` (Google AI Studio free tier) can polish wording; numbers still come from the analytics bundle.
+The Ask panel answers from structured JSON only. It does not invent match statistics. Gemini wording is added only for API calls carrying the analyst token; see [docs/ANALYST.md](docs/ANALYST.md) for that and the cricket analyst at `/analyst/`.

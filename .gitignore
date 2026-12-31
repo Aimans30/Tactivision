@@ -25,6 +25,9 @@ data/cricket/
 # Uploaded videos, job database and outputs
 data/video/
 
+# Analyst usage counters
+data/analyst/
+
 # Private: UJ-AQA-CricketVision has no stated licence. Keep its data and anything
 # derived from it (clips, keypoints, features, weights, predictions) here only.
 data/private/

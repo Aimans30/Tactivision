@@ -145,14 +145,32 @@ These are figures from one machine and one clip.
 
 In place: a size limit enforced while receiving, a file signature check and trial decode, job
 ids and artifact names matched against fixed patterns, a download list that excludes the
-uploaded file, same-origin checks on upload and retry, and a claim token so that a replaced
-worker cannot update a job.
+uploaded file, same-origin checks on upload and retry, a `Host` header check, and a claim
+token so that a replaced worker cannot update a job.
+
+### Host header check
+
+Every request, static pages included, is refused with 400 unless its `Host` is one of:
+
+- `127.0.0.1`, `localhost` or `[::1]`, with the port the server is listening on;
+- a name in `TACTIVISION_ALLOWED_HOSTS` (comma separated; `name` accepts any port,
+  `name:port` only that one; no wildcards);
+- `RENDER_EXTERNAL_HOSTNAME`, which Render sets for its web services.
+
+If you reach the app by another name or a changed port (a LAN address, `docker run -p
+9000:8000`, a proxy, a custom domain), add it to `TACTIVISION_ALLOWED_HOSTS`.
+
+**Protects against** DNS rebinding: a web page that points its own domain at your machine, to
+read your jobs and results or upload files through your browser. The browser still sends that
+page's domain as `Host`.
+
+**Does not protect against** anything that can connect to the port and choose its own `Host`,
+such as another program or another machine on the network. It is not authentication, and it
+does **not** make the app safe to expose to a network.
 
 Known gaps. This is a local single-user tool and is **not ready to be exposed to a network**:
 
 - No authentication. Anyone who can reach the port can list and download every job.
-- The `Host` header is not checked, so a web page using DNS rebinding could reach the API from
-  your browser.
 - Uploaded files are decoded by OpenCV's FFmpeg with no sandbox, and the first decode happens
   inside the web server.
 - No time limit on processing. A decoder that hangs would keep its job running.

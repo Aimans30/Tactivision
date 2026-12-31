@@ -95,10 +95,10 @@ def test_qa_does_not_invent_when_empty_context():
 
 
 def test_qa_gemini_polish_mocked(monkeypatch):
-    from tactivision.analytics import qa as qa_mod
+    from tactivision.analyst import gemini
 
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
-    monkeypatch.setenv("TACTIVISION_LLM_MODEL", "gemini-2.0-flash")
+    monkeypatch.setenv("TACTIVISION_LLM_MODEL", "gemini-3.5-flash-lite")
 
     class FakeResp:
         def __enter__(self):
@@ -107,7 +107,7 @@ def test_qa_gemini_polish_mocked(monkeypatch):
         def __exit__(self, *args):
             return False
 
-        def read(self):
+        def read(self, limit=-1):
             payload = {
                 "candidates": [
                     {
@@ -127,7 +127,7 @@ def test_qa_gemini_polish_mocked(monkeypatch):
             }
             return json.dumps(payload).encode("utf-8")
 
-    monkeypatch.setattr(qa_mod.urllib.request, "urlopen", lambda *a, **k: FakeResp())
+    monkeypatch.setattr(gemini.urllib.request, "urlopen", lambda *a, **k: FakeResp())
     answer = answer_question(
         "How did possession change?",
         {
@@ -141,6 +141,7 @@ def test_qa_gemini_polish_mocked(monkeypatch):
                 "debounce_frames": 2,
             }
         },
+        gemini.generate,
     )
     assert answer["llm_provider"] == "gemini"
     assert "2.27" in answer["narrative"]

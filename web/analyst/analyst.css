@@ -1,0 +1,18 @@
+.grow { flex: 1 1 20rem; }
+textarea {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  resize: vertical;
+}
+.notice { font-size: 0.85rem; }
+.turn { border-top: 1px solid var(--line); padding: 0.5rem 0; }
+.turn .who { font-size: 0.8rem; font-weight: 600; color: var(--dim); margin: 0; }
+.turn .body { color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.25rem 0; }
+.turn .body.error { color: #c0392b; }
+details { font-size: 0.85rem; color: var(--dim); }
+pre { overflow: auto; max-height: 20rem; border: 1px solid var(--line); padding: 0.5rem; }
+button:disabled { opacity: 0.5; cursor: default; }

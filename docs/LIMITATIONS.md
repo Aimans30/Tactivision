@@ -36,4 +36,4 @@
 
 - No billing, auth, or multi-tenant SaaS features.
 - Dashboard expects a preprocessed match directory; live full-match GPU processing is out of scope for the default demo path.
-- Optional Gemini polish (`GEMINI_API_KEY`) requires a Google AI Studio key and still cannot add unseen statistics.
+- Gemini features need a key and an access token. The figure check on their answers cannot tell whether a real figure is used correctly (see [ANALYST.md](ANALYST.md)).

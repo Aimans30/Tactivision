@@ -4,9 +4,21 @@ from __future__ import annotations
 
 import argparse
 import os
+from pathlib import Path
+
+
+def load_env_file(path: Path = Path(__file__).resolve().parents[1] / ".env") -> None:
+    """Set variables from ``.env`` that the environment does not already define."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        name, separator, value = line.strip().partition("=")
+        if separator and value and not name.startswith("#"):
+            os.environ.setdefault(name.strip(), value.strip().strip("'\""))
 
 
 def main() -> int:
+    load_env_file()
     parser = argparse.ArgumentParser(description="Serve TactiVision web dashboard")
     parser.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"))
     parser.add_argument(

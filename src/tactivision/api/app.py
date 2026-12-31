@@ -8,13 +8,17 @@ from __future__ import annotations
 import mimetypes
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from tactivision.analyst import access, gemini
+from tactivision.analyst import config as analyst_config
+from tactivision.analyst.api import router as analyst_router
 from tactivision.analytics.io import load_csv, load_json, load_jsonl
-from tactivision.analytics.qa import answer_question, load_context, llm_api_key
+from tactivision.analytics.qa import answer_question, load_context
+from tactivision.api.hosts import HostCheck
 from tactivision.cricket.api import router as cricket_router
 from tactivision.pipeline.paths import validate_run_id
 from tactivision.video_analysis.api import router as video_router
@@ -30,12 +34,15 @@ app = FastAPI(
     version="0.2.0",
 )
 # No CORS middleware: the bundled UI is served from the same origin.
+# Every request, static pages included, must name a Host this server is meant to have.
+app.add_middleware(HostCheck)
 app.include_router(cricket_router)
 app.include_router(video_router)
+app.include_router(analyst_router)
 
 
 class AskBody(BaseModel):
-    question: str
+    question: str = Field(max_length=500)
 
 
 def _match_dir(match_id: str) -> Path:
@@ -137,8 +144,8 @@ def health() -> dict:
         "status": "ok",
         "processed_root": "data/processed",
         "bundle_runs": demo_runs,
-        "llm_polish": bool(llm_api_key()),
-        "llm_provider": "gemini" if llm_api_key() else None,
+        "llm_polish": bool(analyst_config.api_key()),
+        "llm_provider": "gemini" if analyst_config.api_key() else None,
     }
 
 
@@ -223,13 +230,28 @@ def get_trajectories(match_id: str, limit: int = Query(2000, ge=1, le=20000)) ->
     return {"count": len(rows), "rows": rows[:limit]}
 
 
+def _metered(authorization: str | None):
+    """A Gemini sender for callers holding the analyst token, within its limits; else None.
+    Everyone else gets the same answer without the model's wording."""
+    if not analyst_config.api_key() or not access.authorized(authorization):
+        return None
+
+    def generate(body: dict) -> dict:
+        call_id = access.reserve()
+        payload = gemini.generate(body)
+        access.record_tokens(call_id, gemini.used_tokens(payload))
+        return payload
+
+    return generate
+
+
 @app.post("/api/matches/{match_id}/ask")
-def ask(match_id: str, body: AskBody) -> dict:
+def ask(match_id: str, body: AskBody, authorization: str | None = Header(None)) -> dict:
     root = _match_dir(match_id)
     if not (root / "match_bundle.json").exists():
         raise HTTPException(404, "match_bundle.json missing")
     context = load_context(root)
-    return answer_question(body.question, context)
+    return answer_question(body.question, context, _metered(authorization))
 
 
 @app.get("/api/matches/{match_id}/media/{kind}")
